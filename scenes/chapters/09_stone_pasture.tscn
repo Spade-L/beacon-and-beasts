@@ -1,0 +1,96 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/seasonal/stone_wall.tscn" id="stone_wall"]
+[ext_resource type="PackedScene" path="res://scenes/seasonal/orchard_tree.tscn" id="orchard_tree"]
+[ext_resource type="PackedScene" path="res://scenes/shelter.tscn" id="shelter"]
+[ext_resource type="PackedScene" path="res://scenes/weed_patch.tscn" id="grass"]
+
+[node name="Chapter9" type="Node3D"]
+
+[node name="Spawn" type="Marker3D" parent="."]
+position = Vector3(-15, 0, -11)
+
+[node name="Goal" type="Marker3D" parent="."]
+position = Vector3(15, 0.05, 6)
+
+[node name="Tower" type="Marker3D" parent="."]
+position = Vector3(-3, 0, 16)
+
+[node name="LightStart" type="Marker3D" parent="."]
+position = Vector3(2, 0.04, 0)
+
+[node name="Obstacles" type="Node3D" parent="."]
+
+[node name="Shelters" type="Node3D" parent="."]
+
+[node name="WeedPatches" type="Node3D" parent="."]
+
+[node name="StoneWall1" parent="Obstacles" instance=ExtResource("stone_wall")]
+position = Vector3(-9, 0, -5)
+rotation_degrees = Vector3(0, 42, 0)
+
+[node name="StoneWall2" parent="Obstacles" instance=ExtResource("stone_wall")]
+position = Vector3(-4, 0, -3)
+rotation_degrees = Vector3(0, 42, 0)
+
+[node name="StoneWall3" parent="Obstacles" instance=ExtResource("stone_wall")]
+position = Vector3(1, 0, -1)
+rotation_degrees = Vector3(0, 42, 0)
+
+[node name="StoneWall4" parent="Obstacles" instance=ExtResource("stone_wall")]
+position = Vector3(-6, 0, 8)
+rotation_degrees = Vector3(0, -38, 0)
+
+[node name="StoneWall5" parent="Obstacles" instance=ExtResource("stone_wall")]
+position = Vector3(-1, 0, 6)
+rotation_degrees = Vector3(0, -38, 0)
+
+[node name="StoneWall6" parent="Obstacles" instance=ExtResource("stone_wall")]
+position = Vector3(4, 0, 3)
+rotation_degrees = Vector3(0, -38, 0)
+
+[node name="StoneWall7" parent="Obstacles" instance=ExtResource("stone_wall")]
+position = Vector3(9, 0, 1)
+rotation_degrees = Vector3(0, -38, 0)
+
+[node name="StoneWall8" parent="Obstacles" instance=ExtResource("stone_wall")]
+position = Vector3(10, 0, 9)
+rotation_degrees = Vector3(0, -3, 0)
+
+[node name="OrchardTree1" parent="Obstacles" instance=ExtResource("orchard_tree")]
+position = Vector3(-11, 0, 8)
+rotation_degrees = Vector3(0, 7, 0)
+
+[node name="OrchardTree2" parent="Obstacles" instance=ExtResource("orchard_tree")]
+position = Vector3(4, 0, -9)
+rotation_degrees = Vector3(0, 15, 0)
+
+[node name="OrchardTree3" parent="Obstacles" instance=ExtResource("orchard_tree")]
+position = Vector3(15, 0, -9)
+rotation_degrees = Vector3(0, 15, 0)
+
+[node name="Shelter1" parent="Shelters" instance=ExtResource("shelter")]
+position = Vector3(-10, 0, -10)
+rotation_degrees = Vector3(0, -150, 0)
+
+[node name="Shelter2" parent="Shelters" instance=ExtResource("shelter")]
+position = Vector3(0, 0, 11)
+rotation_degrees = Vector3(0, 155, 0)
+
+[node name="Shelter3" parent="Shelters" instance=ExtResource("shelter")]
+position = Vector3(8, 0, -7)
+rotation_degrees = Vector3(0, -37, 0)
+
+[node name="Grass1" parent="WeedPatches" instance=ExtResource("grass")]
+position = Vector3(-12, 0, 3)
+rotation_degrees = Vector3(0, -6, 0)
+
+[node name="Grass2" parent="WeedPatches" instance=ExtResource("grass")]
+position = Vector3(-4, 0, 11)
+rotation_degrees = Vector3(0, 29, 0)
+
+[node name="Grass3" parent="WeedPatches" instance=ExtResource("grass")]
+position = Vector3(4, 0, 9)
+
+[node name="Grass4" parent="WeedPatches" instance=ExtResource("grass")]
+position = Vector3(13, 0, -2)

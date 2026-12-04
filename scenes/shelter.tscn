@@ -1,0 +1,47 @@
+[gd_scene load_steps=5 format=3]
+
+[sub_resource type="StandardMaterial3D" id="WallMat"]
+albedo_color = Color(0.32, 0.22, 0.13, 1)
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="RoofMat"]
+albedo_color = Color(0.58, 0.35, 0.13, 1)
+roughness = 0.92
+
+[sub_resource type="BoxShape3D" id="CoverShape"]
+size = Vector3(2.9, 2.6, 2.9)
+
+[sub_resource type="BoxMesh" id="WallMesh"]
+size = Vector3(1, 1, 1)
+
+[node name="HayShelter" type="Area3D"]
+collision_layer = 0
+collision_mask = 0
+
+[node name="Cover" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.2, 0)
+shape = SubResource("CoverShape")
+
+[node name="BackWall" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.1, -1.4)
+scale = Vector3(3.1, 2.2, 0.25)
+mesh = SubResource("WallMesh")
+material_override = SubResource("WallMat")
+
+[node name="LeftWall" type="MeshInstance3D" parent="."]
+position = Vector3(-1.4, 1.1, 0)
+scale = Vector3(0.25, 2.2, 3.0)
+mesh = SubResource("WallMesh")
+material_override = SubResource("WallMat")
+
+[node name="RightWall" type="MeshInstance3D" parent="."]
+position = Vector3(1.4, 1.1, 0)
+scale = Vector3(0.25, 2.2, 3.0)
+mesh = SubResource("WallMesh")
+material_override = SubResource("WallMat")
+
+[node name="Roof" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.5, 0)
+scale = Vector3(3.25, 0.35, 3.25)
+mesh = SubResource("WallMesh")
+material_override = SubResource("RoofMat")

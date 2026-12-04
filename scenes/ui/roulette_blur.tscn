@@ -1,0 +1,19 @@
+[gd_scene load_steps=3 format=3]
+
+[sub_resource type="Shader" id="BlurShader"]
+code = "shader_type canvas_item;\nuniform sampler2D screen_texture : hint_screen_texture, filter_linear_mipmap;\nuniform float blur_amount : hint_range(0.0, 10.0) = 0.0;\nvoid fragment() {\n\tvec2 step_size = SCREEN_PIXEL_SIZE * blur_amount;\n\tvec4 color = texture(screen_texture, SCREEN_UV) * 4.0;\n\tcolor += texture(screen_texture, SCREEN_UV + vec2(step_size.x, 0.0)) * 2.0;\n\tcolor += texture(screen_texture, SCREEN_UV - vec2(step_size.x, 0.0)) * 2.0;\n\tcolor += texture(screen_texture, SCREEN_UV + vec2(0.0, step_size.y)) * 2.0;\n\tcolor += texture(screen_texture, SCREEN_UV - vec2(0.0, step_size.y)) * 2.0;\n\tcolor += texture(screen_texture, SCREEN_UV + step_size) + texture(screen_texture, SCREEN_UV - step_size);\n\tcolor += texture(screen_texture, SCREEN_UV + vec2(step_size.x, -step_size.y));\n\tcolor += texture(screen_texture, SCREEN_UV + vec2(-step_size.x, step_size.y));\n\tCOLOR = color / 16.0;\n}"
+
+[sub_resource type="ShaderMaterial" id="BlurMaterial"]
+shader = SubResource("BlurShader")
+shader_parameter/blur_amount = 0.0
+
+[node name="RouletteBlur" type="CanvasLayer"]
+layer = 2
+visible = false
+
+[node name="Blur" type="ColorRect" parent="."]
+material = SubResource("BlurMaterial")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2

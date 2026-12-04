@@ -1,0 +1,86 @@
+[gd_scene load_steps=8 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat0"]
+albedo_color = Color(0.4549, 0.298, 0.2275, 1)
+roughness = 0.91
+
+[sub_resource type="StandardMaterial3D" id="Mat1"]
+albedo_color = Color(0.4471, 0.5765, 0.2941, 1)
+roughness = 0.91
+
+[sub_resource type="StandardMaterial3D" id="Mat2"]
+albedo_color = Color(0.6157, 0.6667, 0.3098, 1)
+roughness = 0.91
+
+[sub_resource type="StandardMaterial3D" id="Mat3"]
+albedo_color = Color(0.7882, 0.3922, 0.2431, 1)
+roughness = 0.91
+
+[sub_resource type="BoxShape3D" id="Collision"]
+size = Vector3(1.12, 2.55, 1.12)
+
+[sub_resource type="CylinderMesh" id="cylinder"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 10
+
+[sub_resource type="SphereMesh" id="round"]
+radius = 0.5
+height = 1.0
+radial_segments = 12
+rings = 6
+
+[node name="OrchardTree" type="StaticBody3D" groups=["blocks_path"]]
+
+[node name="Blocker" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.275, 0)
+shape = SubResource("Collision")
+
+[node name="Trunk" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.02, 0)
+scale = Vector3(0.69, 2.04, 0.65)
+mesh = SubResource("cylinder")
+material_override = SubResource("Mat0")
+
+[node name="Canopy" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.4, 0)
+scale = Vector3(2.7, 2.25, 2.58)
+mesh = SubResource("round")
+material_override = SubResource("Mat1")
+
+[node name="SideCrown" type="MeshInstance3D" parent="."]
+position = Vector3(0.68, 2.84, -0.38)
+scale = Vector3(1.57, 1.6, 1.67)
+mesh = SubResource("round")
+material_override = SubResource("Mat2")
+
+[node name="Fruit0" type="MeshInstance3D" parent="."]
+position = Vector3(0.71, 3.06, 0.58)
+scale = Vector3(0.35, 0.35, 0.35)
+mesh = SubResource("round")
+material_override = SubResource("Mat3")
+
+[node name="Fruit1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.67, 3.28, 0.65)
+scale = Vector3(0.35, 0.35, 0.35)
+mesh = SubResource("round")
+material_override = SubResource("Mat3")
+
+[node name="Fruit2" type="MeshInstance3D" parent="."]
+position = Vector3(0.28, 3.06, -0.72)
+scale = Vector3(0.35, 0.35, 0.35)
+mesh = SubResource("round")
+material_override = SubResource("Mat3")
+
+[node name="Fruit3" type="MeshInstance3D" parent="."]
+position = Vector3(0.83, 3.28, -0.29)
+scale = Vector3(0.35, 0.35, 0.35)
+mesh = SubResource("round")
+material_override = SubResource("Mat3")
+
+[node name="Fruit4" type="MeshInstance3D" parent="."]
+position = Vector3(-0.87, 3.06, -0.51)
+scale = Vector3(0.35, 0.35, 0.35)
+mesh = SubResource("round")
+material_override = SubResource("Mat3")

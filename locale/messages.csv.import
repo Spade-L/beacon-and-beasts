@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://dnpn1kto6841x"
+
+[deps]
+
+files=["res://locale/messages.zh_CN.translation", "res://locale/messages.zh_TW.translation", "res://locale/messages.en.translation", "res://locale/messages.ja.translation"]
+
+source_file="res://locale/messages.csv"
+dest_files=["res://locale/messages.zh_CN.translation", "res://locale/messages.zh_TW.translation", "res://locale/messages.en.translation", "res://locale/messages.ja.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

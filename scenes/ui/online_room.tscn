@@ -1,0 +1,134 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/online_room_page.gd" id="1"]
+[ext_resource type="Theme" path="res://scenes/ui/menu_theme.tres" id="2"]
+
+[sub_resource type="StyleBoxFlat" id="Panel"]
+bg_color = Color(0.10, 0.17, 0.21, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_left = 16
+corner_radius_bottom_right = 16
+content_margin_left = 24.0
+content_margin_right = 24.0
+content_margin_top = 18.0
+content_margin_bottom = 18.0
+
+[node name="OnlineRoomPage" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("2")
+script = ExtResource("1")
+
+[node name="Background" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.068, 0.114, 0.148, 1)
+
+[node name="Content" type="VBoxContainer" parent="."]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -365.0
+offset_right = 365.0
+offset_top = 48.0
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Content"]
+theme_override_font_sizes/font_size = 40
+text = "局域网房间"
+
+[node name="Connection" type="HBoxContainer" parent="Content"]
+theme_override_constants/separation = 10
+
+[node name="Address" type="LineEdit" parent="Content/Connection"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+size_flags_horizontal = 3
+max_length = 64
+placeholder_text = "房主局域网 IP，如 127.0.0.1"
+
+[node name="Join" type="Button" parent="Content/Connection"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(132, 44)
+text = "加入房间"
+
+[node name="Host" type="Button" parent="Content/Connection"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(132, 44)
+text = "创建房间"
+
+[node name="Status" type="Label" parent="Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(1, 0.82, 0.43, 1)
+autowrap_mode = 3
+
+[node name="RosterCard" type="PanelContainer" parent="Content"]
+custom_minimum_size = Vector2(0, 220)
+theme_override_styles/panel = SubResource("Panel")
+
+[node name="Roster" type="Label" parent="Content/RosterCard"]
+unique_name_in_owner = true
+theme_override_constants/line_spacing = 6
+vertical_alignment = 1
+
+[node name="Options" type="HBoxContainer" parent="Content"]
+theme_override_constants/separation = 12
+
+[node name="SeatLabel" type="Label" parent="Content/Options"]
+text = "位置"
+
+[node name="Slot" type="OptionButton" parent="Content/Options"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+size_flags_horizontal = 3
+
+[node name="MapLabel" type="Label" parent="Content/Options"]
+text = "地图"
+
+[node name="Map" type="OptionButton" parent="Content/Options"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+size_flags_horizontal = 3
+
+[node name="TimeOptions" type="HBoxContainer" parent="Content"]
+theme_override_constants/separation = 12
+
+[node name="TimeLabel" type="Label" parent="Content/TimeOptions"]
+text = "局内时间"
+
+[node name="Time" type="OptionButton" parent="Content/TimeOptions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+size_flags_horizontal = 3
+
+[node name="TimeHint" type="Label" parent="Content/TimeOptions"]
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.78, 0.84, 0.81, 1)
+text = "房主设置"
+
+[node name="Actions" type="HBoxContainer" parent="Content"]
+theme_override_constants/separation = 12
+
+[node name="Leave" type="Button" parent="Content/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 50)
+text = "返回模式"
+
+[node name="Spacer" type="Control" parent="Content/Actions"]
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Ready" type="Button" parent="Content/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 50)
+text = "准备"
+
+[node name="Start" type="Button" parent="Content/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 50)
+text = "开始对局"

@@ -1,0 +1,156 @@
+[gd_scene load_steps=8 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat0"]
+albedo_color = Color(0.3843, 0.2784, 0.2392, 1)
+roughness = 0.91
+
+[sub_resource type="StandardMaterial3D" id="Mat1"]
+albedo_color = Color(0.5294, 0.4039, 0.3216, 1)
+roughness = 0.91
+
+[sub_resource type="StandardMaterial3D" id="Mat2"]
+albedo_color = Color(0.7765, 0.6392, 0.5059, 1)
+roughness = 0.91
+
+[sub_resource type="StandardMaterial3D" id="Mat3"]
+albedo_color = Color(0.851, 0.898, 0.9176, 1)
+roughness = 0.91
+
+[sub_resource type="BoxShape3D" id="Collision"]
+size = Vector3(3.6, 2.15, 2.08)
+
+[sub_resource type="CylinderMesh" id="cylinder"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 10
+
+[sub_resource type="SphereMesh" id="round"]
+radius = 0.5
+height = 1.0
+radial_segments = 12
+rings = 6
+
+[node name="LogPile" type="StaticBody3D" groups=["blocks_light", "blocks_path"]]
+
+[node name="Blocker" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.075, 0)
+shape = SubResource("Collision")
+
+[node name="Log00" type="MeshInstance3D" parent="."]
+position = Vector3(-1.07, 0.43, 0)
+rotation_degrees = Vector3(90, 0, 0)
+scale = Vector3(0.99, 2.2, 0.99)
+mesh = SubResource("cylinder")
+material_override = SubResource("Mat0")
+
+[node name="Tip00" type="MeshInstance3D" parent="."]
+position = Vector3(-1.07, 0.43, 1.11)
+rotation_degrees = Vector3(90, 0, 0)
+scale = Vector3(0.71, 0.035, 0.71)
+mesh = SubResource("cylinder")
+material_override = SubResource("Mat2")
+
+[node name="Log01" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.43, 0)
+rotation_degrees = Vector3(90, 0, 0)
+scale = Vector3(0.99, 2.2, 0.99)
+mesh = SubResource("cylinder")
+material_override = SubResource("Mat1")
+
+[node name="Tip01" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.43, 1.11)
+rotation_degrees = Vector3(90, 0, 0)
+scale = Vector3(0.71, 0.035, 0.71)
+mesh = SubResource("cylinder")
+material_override = SubResource("Mat2")
+
+[node name="Log02" type="MeshInstance3D" parent="."]
+position = Vector3(1.07, 0.43, 0)
+rotation_degrees = Vector3(90, 0, 0)
+scale = Vector3(0.99, 2.2, 0.99)
+mesh = SubResource("cylinder")
+material_override = SubResource("Mat0")
+
+[node name="Tip02" type="MeshInstance3D" parent="."]
+position = Vector3(1.07, 0.43, 1.11)
+rotation_degrees = Vector3(90, 0, 0)
+scale = Vector3(0.71, 0.035, 0.71)
+mesh = SubResource("cylinder")
+material_override = SubResource("Mat2")
+
+[node name="Log10" type="MeshInstance3D" parent="."]
+position = Vector3(-1.07, 1.09, 0)
+rotation_degrees = Vector3(90, 0, 0)
+scale = Vector3(0.99, 2.2, 0.99)
+mesh = SubResource("cylinder")
+material_override = SubResource("Mat0")
+
+[node name="Tip10" type="MeshInstance3D" parent="."]
+position = Vector3(-1.07, 1.09, 1.11)
+rotation_degrees = Vector3(90, 0, 0)
+scale = Vector3(0.71, 0.035, 0.71)
+mesh = SubResource("cylinder")
+material_override = SubResource("Mat2")
+
+[node name="Log11" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.09, 0)
+rotation_degrees = Vector3(90, 0, 0)
+scale = Vector3(0.99, 2.2, 0.99)
+mesh = SubResource("cylinder")
+material_override = SubResource("Mat1")
+
+[node name="Tip11" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.09, 1.11)
+rotation_degrees = Vector3(90, 0, 0)
+scale = Vector3(0.71, 0.035, 0.71)
+mesh = SubResource("cylinder")
+material_override = SubResource("Mat2")
+
+[node name="Log12" type="MeshInstance3D" parent="."]
+position = Vector3(1.07, 1.09, 0)
+rotation_degrees = Vector3(90, 0, 0)
+scale = Vector3(0.99, 2.2, 0.99)
+mesh = SubResource("cylinder")
+material_override = SubResource("Mat0")
+
+[node name="Tip12" type="MeshInstance3D" parent="."]
+position = Vector3(1.07, 1.09, 1.11)
+rotation_degrees = Vector3(90, 0, 0)
+scale = Vector3(0.71, 0.035, 0.71)
+mesh = SubResource("cylinder")
+material_override = SubResource("Mat2")
+
+[node name="Log20" type="MeshInstance3D" parent="."]
+position = Vector3(-0.535, 1.73, 0)
+rotation_degrees = Vector3(90, 0, 0)
+scale = Vector3(0.99, 2.2, 0.99)
+mesh = SubResource("cylinder")
+material_override = SubResource("Mat0")
+
+[node name="Tip20" type="MeshInstance3D" parent="."]
+position = Vector3(-0.535, 1.73, 1.11)
+rotation_degrees = Vector3(90, 0, 0)
+scale = Vector3(0.71, 0.035, 0.71)
+mesh = SubResource("cylinder")
+material_override = SubResource("Mat2")
+
+[node name="Log21" type="MeshInstance3D" parent="."]
+position = Vector3(0.535, 1.73, 0)
+rotation_degrees = Vector3(90, 0, 0)
+scale = Vector3(0.99, 2.2, 0.99)
+mesh = SubResource("cylinder")
+material_override = SubResource("Mat1")
+
+[node name="Tip21" type="MeshInstance3D" parent="."]
+position = Vector3(0.535, 1.73, 1.11)
+rotation_degrees = Vector3(90, 0, 0)
+scale = Vector3(0.71, 0.035, 0.71)
+mesh = SubResource("cylinder")
+material_override = SubResource("Mat2")
+
+[node name="Snow" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.15, 0)
+scale = Vector3(2.25, 0.28, 2.25)
+mesh = SubResource("round")
+material_override = SubResource("Mat3")

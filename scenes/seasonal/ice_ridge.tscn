@@ -1,0 +1,71 @@
+[gd_scene load_steps=7 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat0"]
+albedo_color = Color(0.3569, 0.5608, 0.6549, 1)
+roughness = 0.91
+
+[sub_resource type="StandardMaterial3D" id="Mat1"]
+albedo_color = Color(0.4745, 0.7216, 0.8118, 1)
+roughness = 0.91
+
+[sub_resource type="StandardMaterial3D" id="Mat2"]
+albedo_color = Color(0.7373, 0.8784, 0.9098, 1)
+roughness = 0.91
+
+[sub_resource type="BoxShape3D" id="Collision"]
+size = Vector3(4.3, 2.12, 1.42)
+
+[sub_resource type="BoxMesh" id="box"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="CylinderMesh" id="crystal"]
+top_radius = 0.22
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 5
+
+[node name="IceRidge" type="StaticBody3D" groups=["blocks_light", "blocks_path"]]
+
+[node name="Blocker" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.06, 0)
+shape = SubResource("Collision")
+
+[node name="FrozenBase" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.36, 0)
+scale = Vector3(4.55, 0.74, 1.64)
+mesh = SubResource("box")
+material_override = SubResource("Mat0")
+
+[node name="Ice0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.64, 0.95, 0)
+scale = Vector3(1.24, 1.97, 1.65)
+mesh = SubResource("crystal")
+material_override = SubResource("Mat1")
+
+[node name="Ice1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.87, 1.08, 0)
+rotation_degrees = Vector3(0, 19, 0)
+scale = Vector3(1.24, 2.21, 1.65)
+mesh = SubResource("crystal")
+material_override = SubResource("Mat2")
+
+[node name="Ice2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.02, 1.21, 0)
+rotation_degrees = Vector3(0, 38, 0)
+scale = Vector3(1.24, 2.45, 1.65)
+mesh = SubResource("crystal")
+material_override = SubResource("Mat1")
+
+[node name="Ice3" type="MeshInstance3D" parent="."]
+position = Vector3(0.83, 0.95, 0)
+rotation_degrees = Vector3(0, 57, 0)
+scale = Vector3(1.24, 1.97, 1.65)
+mesh = SubResource("crystal")
+material_override = SubResource("Mat2")
+
+[node name="Ice4" type="MeshInstance3D" parent="."]
+position = Vector3(1.64, 1.08, 0)
+rotation_degrees = Vector3(0, 76, 0)
+scale = Vector3(1.24, 2.21, 1.65)
+mesh = SubResource("crystal")
+material_override = SubResource("Mat1")

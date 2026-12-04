@@ -1,0 +1,195 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/main_menu.tscn" id="main"]
+[ext_resource type="PackedScene" path="res://scenes/ui/character_page.tscn" id="character"]
+[ext_resource type="PackedScene" path="res://scenes/ui/level_page.tscn" id="level"]
+[ext_resource type="PackedScene" path="res://scenes/ui/faction_page.tscn" id="faction"]
+[ext_resource type="PackedScene" path="res://scenes/ui/settings_page.tscn" id="settings"]
+[ext_resource type="PackedScene" path="res://scenes/ui/beacon_appearance_page.tscn" id="beacon_appearance"]
+[ext_resource type="PackedScene" path="res://scenes/ui/online_room.tscn" id="online_room"]
+[ext_resource type="PackedScene" path="res://scenes/ui/mode_select.tscn" id="mode"]
+
+[sub_resource type="StyleBoxFlat" id="HudStyle"]
+bg_color = Color(0.02, 0.04, 0.07, 0.62)
+border_color = Color(0.40, 0.72, 0.78, 0.62)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+
+
+[node name="HUD" type="CanvasLayer"]
+
+[node name="LeaveOnlineDialog" type="ConfirmationDialog" parent="."]
+title = "离开联机"
+ok_button_text = "离开"
+
+[node name="Pages" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="MainMenuPage" parent="Pages" instance=ExtResource("main")]
+
+[node name="ModeSelectPage" parent="Pages" instance=ExtResource("mode")]
+visible = false
+
+[node name="CharacterPage" parent="Pages" instance=ExtResource("character")]
+visible = false
+
+[node name="BeaconAppearancePage" parent="Pages" instance=ExtResource("beacon_appearance")]
+visible = false
+
+[node name="LevelPage" parent="Pages" instance=ExtResource("level")]
+visible = false
+
+[node name="FactionPage" parent="Pages" instance=ExtResource("faction")]
+visible = false
+
+[node name="SettingsPage" parent="Pages" instance=ExtResource("settings")]
+visible = false
+
+[node name="OnlineRoomPage" parent="Pages" instance=ExtResource("online_room")]
+visible = false
+
+[node name="GameHUD" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+visible = false
+
+[node name="RolePanel" type="Panel" parent="GameHUD"]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 232.0
+offset_bottom = 80.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("HudStyle")
+
+[node name="RoleLabel" type="Label" parent="GameHUD/RolePanel"]
+offset_left = 12.0
+offset_top = 7.0
+offset_right = 202.0
+offset_bottom = 40.0
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(1, 0.86, 0.38, 1)
+autowrap_mode = 3
+max_lines_visible = 2
+text_overrun_behavior = 3
+
+[node name="LevelLabel" type="Label" parent="GameHUD/RolePanel"]
+offset_left = 12.0
+offset_top = 42.0
+offset_right = 202.0
+offset_bottom = 60.0
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.72, 0.84, 0.87, 1)
+text_overrun_behavior = 3
+
+[node name="StatusPanel" type="Panel" parent="GameHUD"]
+offset_left = 248.0
+offset_top = 16.0
+offset_right = 840.0
+offset_bottom = 74.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("HudStyle")
+
+[node name="AbilityPanel" type="Panel" parent="GameHUD"]
+visible = false
+offset_left = 854.0
+offset_top = 18.0
+offset_right = 1034.0
+offset_bottom = 56.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("HudStyle")
+
+[node name="AbilityLabel" type="Label" parent="GameHUD"]
+offset_left = 866.0
+offset_top = 25.0
+offset_right = 1022.0
+offset_bottom = 49.0
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 1
+vertical_alignment = 1
+visible = false
+
+[node name="ScoreLabel" type="Label" parent="GameHUD/StatusPanel"]
+offset_left = 14.0
+offset_top = 14.0
+offset_right = 126.0
+offset_bottom = 42.0
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(1, 0.86, 0.38, 1)
+text = "得分  0"
+
+[node name="CoinsLabel" type="Label" parent="GameHUD/StatusPanel"]
+offset_left = 132.0
+offset_top = 14.0
+offset_right = 248.0
+offset_bottom = 42.0
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.98, 0.75, 0.28, 1)
+text = "金币  120"
+
+[node name="TimerLabel" type="Label" parent="GameHUD/StatusPanel"]
+offset_left = 270.0
+offset_top = 14.0
+offset_right = 378.0
+offset_bottom = 42.0
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.8, 0.91, 1, 1)
+text = "时间  75"
+
+[node name="ConditionLabel" type="Label" parent="GameHUD/StatusPanel"]
+offset_left = 400.0
+offset_top = 14.0
+offset_right = 576.0
+offset_bottom = 42.0
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.65, 0.82, 0.9, 1)
+text = "环境"
+
+[node name="ResultLabel" type="Label" parent="GameHUD"]
+offset_left = 250.0
+offset_top = 82.0
+offset_right = 1030.0
+offset_bottom = 112.0
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(1, 0.76, 0.4, 1)
+
+[node name="HintLabel" type="Label" parent="GameHUD"]
+offset_left = 20.0
+offset_top = 662.0
+offset_right = 1260.0
+offset_bottom = 702.0
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.86, 0.92, 0.91, 1)
+autowrap_mode = 3
+vertical_alignment = 2
+
+[node name="PauseButton" type="Button" parent="GameHUD"]
+offset_left = 1046.0
+offset_top = 18.0
+offset_right = 1142.0
+offset_bottom = 56.0
+text = "暂停"
+
+[node name="FinishButton" type="Button" parent="GameHUD"]
+offset_left = 1148.0
+offset_top = 18.0
+offset_right = 1268.0
+offset_bottom = 56.0
+text = "返回关卡选择"
+visible = false

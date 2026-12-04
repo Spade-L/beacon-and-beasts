@@ -1,0 +1,49 @@
+[gd_scene load_steps=5 format=3]
+
+[sub_resource type="StandardMaterial3D" id="LeafMat"]
+albedo_color = Color(0.22, 0.48, 0.16, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="LightLeafMat"]
+albedo_color = Color(0.42, 0.61, 0.2, 1)
+roughness = 0.92
+
+[sub_resource type="BoxShape3D" id="ConcealmentShape"]
+size = Vector3(3.1, 1.8, 3.1)
+
+[sub_resource type="CapsuleMesh" id="GrassMesh"]
+radius = 0.22
+height = 2.2
+radial_segments = 5
+
+[node name="WeedPatch" type="Area3D"]
+collision_layer = 0
+collision_mask = 0
+
+[node name="Concealment" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("ConcealmentShape")
+
+[node name="Grass1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.9, 0.9, -0.55)
+rotation_degrees = Vector3(0, 0, -18)
+mesh = SubResource("GrassMesh")
+material_override = SubResource("LeafMat")
+
+[node name="Grass2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.3, 1.0, 0.15)
+rotation_degrees = Vector3(0, 0, 12)
+mesh = SubResource("GrassMesh")
+material_override = SubResource("LightLeafMat")
+
+[node name="Grass3" type="MeshInstance3D" parent="."]
+position = Vector3(0.35, 0.95, -0.35)
+rotation_degrees = Vector3(0, 0, -8)
+mesh = SubResource("GrassMesh")
+material_override = SubResource("LeafMat")
+
+[node name="Grass4" type="MeshInstance3D" parent="."]
+position = Vector3(0.95, 0.9, 0.45)
+rotation_degrees = Vector3(0, 0, 18)
+mesh = SubResource("GrassMesh")
+material_override = SubResource("LightLeafMat")

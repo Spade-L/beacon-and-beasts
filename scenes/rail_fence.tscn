@@ -1,0 +1,41 @@
+[gd_scene load_steps=4 format=3]
+
+[sub_resource type="StandardMaterial3D" id="TimberMat"]
+albedo_color = Color(0.28, 0.19, 0.12, 1)
+roughness = 0.96
+
+[sub_resource type="BoxShape3D" id="RailShape"]
+size = Vector3(4.0, 1.2, 0.3)
+
+[sub_resource type="BoxMesh" id="RailMesh"]
+size = Vector3(1, 1, 1)
+
+[node name="RailFence" type="StaticBody3D" groups=["blocks_path"]]
+
+[node name="Blocker" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.6, 0)
+shape = SubResource("RailShape")
+
+[node name="PostLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-1.85, 0.65, 0)
+scale = Vector3(0.2, 1.3, 0.42)
+mesh = SubResource("RailMesh")
+material_override = SubResource("TimberMat")
+
+[node name="PostRight" type="MeshInstance3D" parent="."]
+position = Vector3(1.85, 0.65, 0)
+scale = Vector3(0.2, 1.3, 0.42)
+mesh = SubResource("RailMesh")
+material_override = SubResource("TimberMat")
+
+[node name="RailTop" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.0, 0)
+scale = Vector3(4.0, 0.16, 0.32)
+mesh = SubResource("RailMesh")
+material_override = SubResource("TimberMat")
+
+[node name="RailBottom" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.38, 0)
+scale = Vector3(4.0, 0.14, 0.32)
+mesh = SubResource("RailMesh")
+material_override = SubResource("TimberMat")

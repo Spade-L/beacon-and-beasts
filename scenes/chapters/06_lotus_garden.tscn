@@ -1,0 +1,103 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/seasonal/lotus_pond.tscn" id="lotus_pond"]
+[ext_resource type="PackedScene" path="res://scenes/grain_stack.tscn" id="grain"]
+[ext_resource type="PackedScene" path="res://scenes/rail_fence.tscn" id="rail"]
+[ext_resource type="PackedScene" path="res://scenes/shelter.tscn" id="shelter"]
+[ext_resource type="PackedScene" path="res://scenes/weed_patch.tscn" id="grass"]
+[ext_resource type="AudioStream" path="res://sound/j0307__frogs.wav" id="frogs"]
+
+[node name="Chapter6" type="Node3D"]
+
+[node name="RoundAmbience" type="AudioStreamPlayer3D" parent="."]
+position = Vector3(-4, 0.5, 1)
+stream = ExtResource("frogs")
+volume_db = -16.0
+unit_size = 7.0
+max_distance = 21.0
+bus = &"SFX"
+
+[node name="Spawn" type="Marker3D" parent="."]
+position = Vector3(-15, 0, -10)
+
+[node name="Goal" type="Marker3D" parent="."]
+position = Vector3(13, 0.05, 10)
+
+[node name="Tower" type="Marker3D" parent="."]
+position = Vector3(18, 0, -11)
+
+[node name="LightStart" type="Marker3D" parent="."]
+position = Vector3(2, 0.04, 0)
+
+[node name="Obstacles" type="Node3D" parent="."]
+
+[node name="Shelters" type="Node3D" parent="."]
+
+[node name="WeedPatches" type="Node3D" parent="."]
+
+[node name="LotusPond1" parent="Obstacles" instance=ExtResource("lotus_pond")]
+position = Vector3(-7, 0, -7)
+
+[node name="LotusPond2" parent="Obstacles" instance=ExtResource("lotus_pond")]
+position = Vector3(-4, 0, 1)
+rotation_degrees = Vector3(0, 18, 0)
+
+[node name="LotusPond3" parent="Obstacles" instance=ExtResource("lotus_pond")]
+position = Vector3(0, 0, 7)
+rotation_degrees = Vector3(0, -10, 0)
+
+[node name="LotusPond4" parent="Obstacles" instance=ExtResource("lotus_pond")]
+position = Vector3(5, 0, 1)
+rotation_degrees = Vector3(0, 22, 0)
+
+[node name="LotusPond5" parent="Obstacles" instance=ExtResource("lotus_pond")]
+position = Vector3(9, 0, 6)
+
+[node name="LotusPond6" parent="Obstacles" instance=ExtResource("lotus_pond")]
+position = Vector3(13, 0, -2)
+rotation_degrees = Vector3(0, 5, 0)
+
+[node name="Grain1" parent="Obstacles" instance=ExtResource("grain")]
+position = Vector3(-12, 0, 4)
+rotation_degrees = Vector3(0, -15, 0)
+
+[node name="Grain2" parent="Obstacles" instance=ExtResource("grain")]
+position = Vector3(4, 0, -10)
+rotation_degrees = Vector3(0, -12, 0)
+
+[node name="Grain3" parent="Obstacles" instance=ExtResource("grain")]
+position = Vector3(15, 0, 5)
+rotation_degrees = Vector3(0, -20, 0)
+
+[node name="Rail1" parent="Obstacles" instance=ExtResource("rail")]
+position = Vector3(-8, 0, 9)
+rotation_degrees = Vector3(0, 31, 0)
+
+[node name="Rail2" parent="Obstacles" instance=ExtResource("rail")]
+position = Vector3(9, 0, -8)
+rotation_degrees = Vector3(0, 10, 0)
+
+[node name="Shelter1" parent="Shelters" instance=ExtResource("shelter")]
+position = Vector3(-16, 0, 8)
+
+[node name="Shelter2" parent="Shelters" instance=ExtResource("shelter")]
+position = Vector3(-5, 0, 12)
+rotation_degrees = Vector3(0, 155, 0)
+
+[node name="Shelter3" parent="Shelters" instance=ExtResource("shelter")]
+position = Vector3(5, 0, -4)
+rotation_degrees = Vector3(0, 25, 0)
+
+[node name="Grass1" parent="WeedPatches" instance=ExtResource("grass")]
+position = Vector3(-12, 0, -5)
+
+[node name="Grass2" parent="WeedPatches" instance=ExtResource("grass")]
+position = Vector3(-1, 0, -5)
+rotation_degrees = Vector3(0, 17, 0)
+
+[node name="Grass3" parent="WeedPatches" instance=ExtResource("grass")]
+position = Vector3(5, 0, 10)
+rotation_degrees = Vector3(0, 35, 0)
+
+[node name="Grass4" parent="WeedPatches" instance=ExtResource("grass")]
+position = Vector3(15, 0, -6)

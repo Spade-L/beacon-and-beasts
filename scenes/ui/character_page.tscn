@@ -1,0 +1,212 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/character_page.gd" id="1"]
+[ext_resource type="Theme" path="res://scenes/ui/menu_theme.tres" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/ui/creature_preview.tscn" id="3"]
+
+[sub_resource type="Gradient" id="StageGradient"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.96, 0.9, 0.74, 1, 0.71, 0.76, 0.6, 1)
+
+[sub_resource type="GradientTexture2D" id="StageBackdrop"]
+gradient = SubResource("StageGradient")
+width = 512
+height = 512
+fill_from = Vector2(0.3, 0.05)
+fill_to = Vector2(0.9, 1)
+
+[sub_resource type="StyleBoxFlat" id="Accent"]
+bg_color = Color(1, 0.79, 0.37, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+
+[node name="CharacterPage" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("2")
+script = ExtResource("1")
+
+[node name="Background" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.068, 0.114, 0.148, 1)
+
+[node name="Stage" type="Control" parent="."]
+anchor_left = 0.42
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Backdrop" type="TextureRect" parent="Stage"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = SubResource("StageBackdrop")
+expand_mode = 1
+
+[node name="Preview" parent="Stage" instance=ExtResource("3")]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 25.0
+offset_bottom = -12.0
+
+[node name="Name" type="Label" parent="Stage"]
+anchor_right = 1.0
+offset_left = 44.0
+offset_top = 36.0
+offset_right = -44.0
+offset_bottom = 108.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.13, 0.18, 0.18, 1)
+theme_override_font_sizes/font_size = 54
+horizontal_alignment = 1
+
+[node name="Details" type="Label" parent="Stage"]
+anchor_right = 1.0
+offset_left = 30.0
+offset_top = 113.0
+offset_right = -30.0
+offset_bottom = 148.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.23, 0.32, 0.26, 1)
+theme_override_font_sizes/font_size = 19
+horizontal_alignment = 1
+
+[node name="Controls" type="Label" parent="Stage"]
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -58.0
+offset_bottom = -27.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.13, 0.18, 0.18, 1)
+theme_override_font_sizes/font_size = 18
+text = "拖拽旋转    ·    滚轮缩放"
+horizontal_alignment = 1
+
+[node name="Title" type="Label" parent="."]
+offset_left = 44.0
+offset_top = 48.0
+offset_right = 280.0
+offset_bottom = 106.0
+theme_override_font_sizes/font_size = 39
+text = "选择生物"
+
+[node name="Balance" type="Label" parent="."]
+anchor_left = 0.42
+anchor_right = 0.42
+offset_left = -184.0
+offset_top = 68.0
+offset_right = -44.0
+offset_bottom = 104.0
+theme_override_colors/font_color = Color(1, 0.82, 0.43, 1)
+theme_override_font_sizes/font_size = 21
+horizontal_alignment = 2
+
+[node name="Inventory" type="GridContainer" parent="."]
+anchor_right = 0.42
+offset_left = 44.0
+offset_top = 134.0
+offset_right = -44.0
+offset_bottom = 494.0
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+columns = 3
+
+[node name="Unlock" type="Button" parent="."]
+anchor_right = 0.42
+offset_left = 44.0
+offset_top = 518.0
+offset_right = -44.0
+offset_bottom = 566.0
+theme_override_colors/font_color = Color(0.13, 0.14, 0.17, 1)
+theme_override_colors/font_hover_color = Color(0.13, 0.14, 0.17, 1)
+theme_override_styles/normal = SubResource("Accent")
+theme_override_styles/hover = SubResource("Accent")
+
+[node name="Cosmetic" type="Button" parent="."]
+anchor_right = 0.21
+offset_left = 44.0
+offset_top = 508.0
+offset_right = -6.0
+offset_bottom = 548.0
+theme_override_font_sizes/font_size = 16
+
+[node name="Custom" type="Button" parent="."]
+anchor_left = 0.21
+anchor_right = 0.42
+offset_left = 6.0
+offset_top = 508.0
+offset_right = -44.0
+offset_bottom = 548.0
+theme_override_font_sizes/font_size = 16
+
+[node name="CustomColor" type="ColorPickerButton" parent="."]
+visible = false
+anchor_left = 0.21
+anchor_right = 0.42
+offset_left = 6.0
+offset_top = 508.0
+offset_right = -44.0
+offset_bottom = 548.0
+theme_override_font_sizes/font_size = 16
+edit_alpha = false
+tooltip_text = "编辑生物颜色"
+
+[node name="Caption" type="Label" parent="CustomColor"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.97, 0.88, 1)
+theme_override_colors/font_outline_color = Color(0.06, 0.09, 0.12, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 16
+text = "编辑生物颜色"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SpecialEffect" type="Button" parent="."]
+anchor_right = 0.42
+offset_left = 44.0
+offset_top = 555.0
+offset_right = -44.0
+offset_bottom = 595.0
+theme_override_font_sizes/font_size = 16
+
+[node name="Notice" type="Label" parent="."]
+anchor_right = 0.42
+offset_left = 44.0
+offset_top = 598.0
+offset_right = -44.0
+offset_bottom = 628.0
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(1, 0.82, 0.43, 1)
+
+[node name="Back" type="Button" parent="."]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 44.0
+offset_top = -85.0
+offset_right = 171.0
+offset_bottom = -31.0
+text = "返回"
+
+[node name="Next" type="Button" parent="."]
+anchor_left = 0.42
+anchor_top = 1.0
+anchor_right = 0.42
+anchor_bottom = 1.0
+offset_left = -243.0
+offset_top = -85.0
+offset_right = -44.0
+offset_bottom = -31.0
+theme_override_colors/font_color = Color(0.13, 0.14, 0.17, 1)
+theme_override_colors/font_hover_color = Color(0.13, 0.14, 0.17, 1)
+theme_override_styles/normal = SubResource("Accent")
+theme_override_styles/hover = SubResource("Accent")
+text = "选择地图  →"

@@ -1,0 +1,71 @@
+[gd_scene load_steps=7 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat0"]
+albedo_color = Color(0.2588, 0.4941, 0.5333, 1)
+roughness = 0.91
+
+[sub_resource type="StandardMaterial3D" id="Mat1"]
+albedo_color = Color(0.3804, 0.6196, 0.6431, 1)
+roughness = 0.91
+
+[sub_resource type="StandardMaterial3D" id="Mat2"]
+albedo_color = Color(0.6549, 0.8314, 0.7843, 1)
+roughness = 0.91
+
+[sub_resource type="StandardMaterial3D" id="Mat3"]
+albedo_color = Color(0.3804, 0.5255, 0.3333, 1)
+roughness = 0.91
+
+[sub_resource type="BoxShape3D" id="Collision"]
+size = Vector3(5.9, 0.58, 2.3)
+
+[sub_resource type="BoxMesh" id="box"]
+size = Vector3(1, 1, 1)
+
+[node name="Creek" type="StaticBody3D" groups=["blocks_path"]]
+
+[node name="Blocker" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.29, 0)
+shape = SubResource("Collision")
+
+[node name="Bank" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.025, 0)
+scale = Vector3(6.2, 0.07, 2.58)
+mesh = SubResource("box")
+material_override = SubResource("Mat3")
+
+[node name="Water" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.075, 0)
+scale = Vector3(5.93, 0.08, 2.34)
+mesh = SubResource("box")
+material_override = SubResource("Mat0")
+
+[node name="Current" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.12, 0.14)
+scale = Vector3(5.7, 0.025, 1.16)
+mesh = SubResource("box")
+material_override = SubResource("Mat1")
+
+[node name="Ripple0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.95, 0.142, -0.43)
+scale = Vector3(1.05, 0.024, 0.055)
+mesh = SubResource("box")
+material_override = SubResource("Mat2")
+
+[node name="Ripple1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.8, 0.142, 0.54)
+scale = Vector3(1.05, 0.024, 0.055)
+mesh = SubResource("box")
+material_override = SubResource("Mat2")
+
+[node name="Ripple2" type="MeshInstance3D" parent="."]
+position = Vector3(0.62, 0.142, -0.43)
+scale = Vector3(1.05, 0.024, 0.055)
+mesh = SubResource("box")
+material_override = SubResource("Mat2")
+
+[node name="Ripple3" type="MeshInstance3D" parent="."]
+position = Vector3(1.8, 0.142, 0.54)
+scale = Vector3(1.05, 0.024, 0.055)
+mesh = SubResource("box")
+material_override = SubResource("Mat2")

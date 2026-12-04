@@ -1,0 +1,13 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/day_cycle_timeline.gd" id="1"]
+[ext_resource type="Theme" path="res://scenes/ui/menu_theme.tres" id="2"]
+
+[node name="TimeOfDayTimeline" type="Control"]
+custom_minimum_size = Vector2(110, 340)
+mouse_filter = 0
+mouse_default_cursor_shape = 2
+focus_mode = 2
+tooltip_text = "点击或拖动选择白天、黄昏或夜晚，也可用方向键调节"
+theme = ExtResource("2")
+script = ExtResource("1")

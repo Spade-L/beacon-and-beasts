@@ -1,0 +1,24 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/beacon_preview.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/world.tscn" id="2"]
+
+[node name="BeaconPreview" type="SubViewportContainer"]
+stretch = true
+texture_filter = 1
+mouse_filter = 2
+script = ExtResource("1")
+
+[node name="SubViewport" type="SubViewport" parent="."]
+size = Vector2i(640, 540)
+own_world_3d = true
+render_target_update_mode = 0
+msaa_3d = 1
+
+[node name="World" parent="SubViewport" instance=ExtResource("2")]
+
+[node name="PreviewCamera" type="Camera3D" parent="SubViewport"]
+current = true
+fov = 50.0
+near = 0.08
+far = 100.0

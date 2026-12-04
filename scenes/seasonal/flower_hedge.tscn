@@ -1,0 +1,173 @@
+[gd_scene load_steps=8 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat0"]
+albedo_color = Color(0.2549, 0.4235, 0.2353, 1)
+roughness = 0.91
+
+[sub_resource type="StandardMaterial3D" id="Mat1"]
+albedo_color = Color(0.4471, 0.5922, 0.2706, 1)
+roughness = 0.91
+
+[sub_resource type="StandardMaterial3D" id="Mat2"]
+albedo_color = Color(0.9333, 0.6902, 0.7137, 1)
+roughness = 0.91
+
+[sub_resource type="StandardMaterial3D" id="Mat3"]
+albedo_color = Color(0.9804, 0.902, 0.7843, 1)
+roughness = 0.91
+
+[sub_resource type="BoxShape3D" id="Collision"]
+size = Vector3(4.1, 2.05, 1.65)
+
+[sub_resource type="BoxMesh" id="box"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="SphereMesh" id="round"]
+radius = 0.5
+height = 1.0
+radial_segments = 12
+rings = 6
+
+[node name="FlowerHedge" type="StaticBody3D" groups=["blocks_light", "blocks_path"]]
+
+[node name="Blocker" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.025, 0)
+shape = SubResource("Collision")
+
+[node name="Hedge" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.84, 0)
+scale = Vector3(4.25, 1.5, 1.73)
+mesh = SubResource("box")
+material_override = SubResource("Mat0")
+
+[node name="Crown0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.58, 1.23, -0.095)
+scale = Vector3(1.49, 1.66, 1.77)
+mesh = SubResource("round")
+material_override = SubResource("Mat0")
+
+[node name="Crown1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.54, 1.23, 0.095)
+scale = Vector3(1.49, 1.66, 1.77)
+mesh = SubResource("round")
+material_override = SubResource("Mat1")
+
+[node name="Crown2" type="MeshInstance3D" parent="."]
+position = Vector3(0.51, 1.23, -0.095)
+scale = Vector3(1.49, 1.66, 1.77)
+mesh = SubResource("round")
+material_override = SubResource("Mat0")
+
+[node name="Crown3" type="MeshInstance3D" parent="."]
+position = Vector3(1.53, 1.23, 0.095)
+scale = Vector3(1.49, 1.66, 1.77)
+mesh = SubResource("round")
+material_override = SubResource("Mat1")
+
+[node name="Blossom0_0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.86, 1.91, 0.52)
+scale = Vector3(0.37, 0.23, 0.34)
+mesh = SubResource("round")
+material_override = SubResource("Mat2")
+
+[node name="Blossom0_1" type="MeshInstance3D" parent="."]
+position = Vector3(-1.68, 1.935, 0.6291)
+scale = Vector3(0.37, 0.23, 0.34)
+mesh = SubResource("round")
+material_override = SubResource("Mat3")
+
+[node name="Blossom0_2" type="MeshInstance3D" parent="."]
+position = Vector3(-1.5, 1.96, 0.4292)
+scale = Vector3(0.37, 0.23, 0.34)
+mesh = SubResource("round")
+material_override = SubResource("Mat2")
+
+[node name="Blossom1_0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.13, 1.83, -0.48)
+scale = Vector3(0.37, 0.23, 0.34)
+mesh = SubResource("round")
+material_override = SubResource("Mat2")
+
+[node name="Blossom1_1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.95, 1.855, -0.3709)
+scale = Vector3(0.37, 0.23, 0.34)
+mesh = SubResource("round")
+material_override = SubResource("Mat3")
+
+[node name="Blossom1_2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.77, 1.88, -0.5708)
+scale = Vector3(0.37, 0.23, 0.34)
+mesh = SubResource("round")
+material_override = SubResource("Mat2")
+
+[node name="Blossom2_0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.41, 1.75, 0.52)
+scale = Vector3(0.37, 0.23, 0.34)
+mesh = SubResource("round")
+material_override = SubResource("Mat2")
+
+[node name="Blossom2_1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.23, 1.775, 0.6291)
+scale = Vector3(0.37, 0.23, 0.34)
+mesh = SubResource("round")
+material_override = SubResource("Mat3")
+
+[node name="Blossom2_2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.05, 1.8, 0.4292)
+scale = Vector3(0.37, 0.23, 0.34)
+mesh = SubResource("round")
+material_override = SubResource("Mat2")
+
+[node name="Blossom3_0" type="MeshInstance3D" parent="."]
+position = Vector3(0.31, 1.91, -0.48)
+scale = Vector3(0.37, 0.23, 0.34)
+mesh = SubResource("round")
+material_override = SubResource("Mat2")
+
+[node name="Blossom3_1" type="MeshInstance3D" parent="."]
+position = Vector3(0.49, 1.935, -0.3709)
+scale = Vector3(0.37, 0.23, 0.34)
+mesh = SubResource("round")
+material_override = SubResource("Mat3")
+
+[node name="Blossom3_2" type="MeshInstance3D" parent="."]
+position = Vector3(0.67, 1.96, -0.5708)
+scale = Vector3(0.37, 0.23, 0.34)
+mesh = SubResource("round")
+material_override = SubResource("Mat2")
+
+[node name="Blossom4_0" type="MeshInstance3D" parent="."]
+position = Vector3(1.05, 1.83, 0.52)
+scale = Vector3(0.37, 0.23, 0.34)
+mesh = SubResource("round")
+material_override = SubResource("Mat2")
+
+[node name="Blossom4_1" type="MeshInstance3D" parent="."]
+position = Vector3(1.23, 1.855, 0.6291)
+scale = Vector3(0.37, 0.23, 0.34)
+mesh = SubResource("round")
+material_override = SubResource("Mat3")
+
+[node name="Blossom4_2" type="MeshInstance3D" parent="."]
+position = Vector3(1.41, 1.88, 0.4292)
+scale = Vector3(0.37, 0.23, 0.34)
+mesh = SubResource("round")
+material_override = SubResource("Mat2")
+
+[node name="Blossom5_0" type="MeshInstance3D" parent="."]
+position = Vector3(1.52, 1.75, -0.48)
+scale = Vector3(0.37, 0.23, 0.34)
+mesh = SubResource("round")
+material_override = SubResource("Mat2")
+
+[node name="Blossom5_1" type="MeshInstance3D" parent="."]
+position = Vector3(1.7, 1.775, -0.3709)
+scale = Vector3(0.37, 0.23, 0.34)
+mesh = SubResource("round")
+material_override = SubResource("Mat3")
+
+[node name="Blossom5_2" type="MeshInstance3D" parent="."]
+position = Vector3(1.88, 1.8, -0.5708)
+scale = Vector3(0.37, 0.23, 0.34)
+mesh = SubResource("round")
+material_override = SubResource("Mat2")

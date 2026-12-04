@@ -1,0 +1,40 @@
+[gd_scene load_steps=5 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Dust"]
+transparency = 1
+vertex_color_use_as_albedo = true
+shading_mode = 0
+cull_mode = 2
+
+[sub_resource type="SphereMesh" id="Particle"]
+material = SubResource("Dust")
+radius = 0.17
+height = 0.31
+radial_segments = 8
+rings = 4
+
+[sub_resource type="Gradient" id="Fade"]
+offsets = PackedFloat32Array(0, 0.21, 0.55, 1)
+colors = PackedColorArray(0.88, 0.75, 0.57, 0.88, 0.86, 0.75, 0.59, 0.63, 0.77, 0.66, 0.54, 0.37, 0.76, 0.68, 0.57, 0)
+
+[sub_resource type="Curve" id="Grow"]
+_data = [Vector2(0, 0.63), 0.0, 0.0, 0, 0, Vector2(0.45, 0.94), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[node name="DustPuff" type="CPUParticles3D"]
+cast_shadow = 0
+emitting = false
+amount = 6
+lifetime = 0.49
+one_shot = true
+explosiveness = 1.0
+randomness = 0.15
+mesh = SubResource("Particle")
+emission_shape = 3
+emission_box_extents = Vector3(0.12, 0.065, 0.12)
+spread = 40.0
+gravity = Vector3(0, 0.72, 0)
+initial_velocity_min = 0.28
+initial_velocity_max = 0.98
+scale_amount_curve = SubResource("Grow")
+color_ramp = SubResource("Fade")

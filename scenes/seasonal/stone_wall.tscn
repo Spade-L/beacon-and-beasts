@@ -1,0 +1,118 @@
+[gd_scene load_steps=7 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat0"]
+albedo_color = Color(0.3922, 0.4039, 0.3843, 1)
+roughness = 0.91
+
+[sub_resource type="StandardMaterial3D" id="Mat1"]
+albedo_color = Color(0.5216, 0.5137, 0.4784, 1)
+roughness = 0.91
+
+[sub_resource type="StandardMaterial3D" id="Mat2"]
+albedo_color = Color(0.6392, 0.6078, 0.5294, 1)
+roughness = 0.91
+
+[sub_resource type="BoxShape3D" id="Collision"]
+size = Vector3(5.05, 2.14, 1.12)
+
+[sub_resource type="BoxMesh" id="box"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="SphereMesh" id="round"]
+radius = 0.5
+height = 1.0
+radial_segments = 12
+rings = 6
+
+[node name="StoneWall" type="StaticBody3D" groups=["blocks_light", "blocks_path"]]
+
+[node name="Blocker" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.07, 0)
+shape = SubResource("Collision")
+
+[node name="WallBase" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.34, 0)
+scale = Vector3(5.2, 0.68, 1.18)
+mesh = SubResource("box")
+material_override = SubResource("Mat0")
+
+[node name="Stone0_0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.88, 0.62, -0.065)
+rotation_degrees = Vector3(0, -11, 0)
+scale = Vector3(1.42, 0.77, 1.24)
+mesh = SubResource("round")
+material_override = SubResource("Mat0")
+
+[node name="Stone0_1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.63, 0.62, 0.065)
+scale = Vector3(1.42, 0.77, 1.24)
+mesh = SubResource("round")
+material_override = SubResource("Mat1")
+
+[node name="Stone0_2" type="MeshInstance3D" parent="."]
+position = Vector3(0.62, 0.62, -0.065)
+rotation_degrees = Vector3(0, 11, 0)
+scale = Vector3(1.42, 0.77, 1.24)
+mesh = SubResource("round")
+material_override = SubResource("Mat2")
+
+[node name="Stone0_3" type="MeshInstance3D" parent="."]
+position = Vector3(1.87, 0.62, 0.065)
+rotation_degrees = Vector3(0, -11, 0)
+scale = Vector3(1.42, 0.77, 1.24)
+mesh = SubResource("round")
+material_override = SubResource("Mat0")
+
+[node name="Stone1_0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.76, 1.16, -0.065)
+rotation_degrees = Vector3(0, -11, 0)
+scale = Vector3(1.42, 0.77, 1.24)
+mesh = SubResource("round")
+material_override = SubResource("Mat1")
+
+[node name="Stone1_1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.51, 1.16, 0.065)
+scale = Vector3(1.42, 0.77, 1.24)
+mesh = SubResource("round")
+material_override = SubResource("Mat2")
+
+[node name="Stone1_2" type="MeshInstance3D" parent="."]
+position = Vector3(0.74, 1.16, -0.065)
+rotation_degrees = Vector3(0, 11, 0)
+scale = Vector3(1.42, 0.77, 1.24)
+mesh = SubResource("round")
+material_override = SubResource("Mat0")
+
+[node name="Stone1_3" type="MeshInstance3D" parent="."]
+position = Vector3(1.99, 1.16, 0.065)
+rotation_degrees = Vector3(0, -11, 0)
+scale = Vector3(1.42, 0.77, 1.24)
+mesh = SubResource("round")
+material_override = SubResource("Mat1")
+
+[node name="Stone2_0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.88, 1.7, -0.065)
+rotation_degrees = Vector3(0, -11, 0)
+scale = Vector3(1.42, 0.77, 1.24)
+mesh = SubResource("round")
+material_override = SubResource("Mat2")
+
+[node name="Stone2_1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.63, 1.7, 0.065)
+scale = Vector3(1.42, 0.77, 1.24)
+mesh = SubResource("round")
+material_override = SubResource("Mat0")
+
+[node name="Stone2_2" type="MeshInstance3D" parent="."]
+position = Vector3(0.62, 1.7, -0.065)
+rotation_degrees = Vector3(0, 11, 0)
+scale = Vector3(1.42, 0.77, 1.24)
+mesh = SubResource("round")
+material_override = SubResource("Mat1")
+
+[node name="Stone2_3" type="MeshInstance3D" parent="."]
+position = Vector3(1.87, 1.7, 0.065)
+rotation_degrees = Vector3(0, -11, 0)
+scale = Vector3(1.42, 0.77, 1.24)
+mesh = SubResource("round")
+material_override = SubResource("Mat2")

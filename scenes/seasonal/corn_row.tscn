@@ -1,0 +1,180 @@
+[gd_scene load_steps=9 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat0"]
+albedo_color = Color(0.502, 0.5098, 0.2824, 1)
+roughness = 0.91
+
+[sub_resource type="StandardMaterial3D" id="Mat1"]
+albedo_color = Color(0.6627, 0.6627, 0.3098, 1)
+roughness = 0.91
+
+[sub_resource type="StandardMaterial3D" id="Mat2"]
+albedo_color = Color(0.8902, 0.7373, 0.3647, 1)
+roughness = 0.91
+
+[sub_resource type="StandardMaterial3D" id="Mat3"]
+albedo_color = Color(0.4392, 0.3255, 0.2196, 1)
+roughness = 0.91
+
+[sub_resource type="BoxShape3D" id="Collision"]
+size = Vector3(4.28, 2.2, 1.38)
+
+[sub_resource type="BoxMesh" id="box"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="CylinderMesh" id="cylinder"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 10
+
+[sub_resource type="SphereMesh" id="round"]
+radius = 0.5
+height = 1.0
+radial_segments = 12
+rings = 6
+
+[node name="CornRow" type="StaticBody3D" groups=["blocks_light", "blocks_path"]]
+
+[node name="Blocker" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.1, 0)
+shape = SubResource("Collision")
+
+[node name="Soil" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.03, 0)
+scale = Vector3(4.68, 0.07, 1.7)
+mesh = SubResource("box")
+material_override = SubResource("Mat3")
+
+[node name="Stalk0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.83, 1, -0.18)
+scale = Vector3(0.22, 2, 0.25)
+mesh = SubResource("cylinder")
+material_override = SubResource("Mat0")
+
+[node name="Leaf0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.83, 1.15, 0)
+rotation_degrees = Vector3(0, -35, 0)
+scale = Vector3(0.87, 0.24, 0.85)
+mesh = SubResource("round")
+material_override = SubResource("Mat1")
+
+[node name="Corn0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.74, 1.76, -0.19)
+scale = Vector3(0.36, 0.77, 0.37)
+mesh = SubResource("round")
+material_override = SubResource("Mat2")
+
+[node name="Stalk1" type="MeshInstance3D" parent="."]
+position = Vector3(-1.18, 1, 0.22)
+scale = Vector3(0.22, 2, 0.25)
+mesh = SubResource("cylinder")
+material_override = SubResource("Mat0")
+
+[node name="Leaf1" type="MeshInstance3D" parent="."]
+position = Vector3(-1.18, 1.15, 0)
+rotation_degrees = Vector3(0, 35, 0)
+scale = Vector3(0.87, 0.24, 0.85)
+mesh = SubResource("round")
+material_override = SubResource("Mat1")
+
+[node name="Corn1" type="MeshInstance3D" parent="."]
+position = Vector3(-1.09, 1.76, 0.31)
+scale = Vector3(0.36, 0.77, 0.37)
+mesh = SubResource("round")
+material_override = SubResource("Mat2")
+
+[node name="Stalk2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.52, 1, -0.18)
+scale = Vector3(0.22, 2, 0.25)
+mesh = SubResource("cylinder")
+material_override = SubResource("Mat0")
+
+[node name="Leaf2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.52, 1.15, 0)
+rotation_degrees = Vector3(0, -35, 0)
+scale = Vector3(0.87, 0.24, 0.85)
+mesh = SubResource("round")
+material_override = SubResource("Mat1")
+
+[node name="Corn2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.43, 1.76, -0.19)
+scale = Vector3(0.36, 0.77, 0.37)
+mesh = SubResource("round")
+material_override = SubResource("Mat2")
+
+[node name="Stalk3" type="MeshInstance3D" parent="."]
+position = Vector3(0.14, 1, 0.22)
+scale = Vector3(0.22, 2, 0.25)
+mesh = SubResource("cylinder")
+material_override = SubResource("Mat0")
+
+[node name="Leaf3" type="MeshInstance3D" parent="."]
+position = Vector3(0.14, 1.15, 0)
+rotation_degrees = Vector3(0, 35, 0)
+scale = Vector3(0.87, 0.24, 0.85)
+mesh = SubResource("round")
+material_override = SubResource("Mat1")
+
+[node name="Corn3" type="MeshInstance3D" parent="."]
+position = Vector3(0.23, 1.76, 0.31)
+scale = Vector3(0.36, 0.77, 0.37)
+mesh = SubResource("round")
+material_override = SubResource("Mat2")
+
+[node name="Stalk4" type="MeshInstance3D" parent="."]
+position = Vector3(0.8, 1, -0.18)
+scale = Vector3(0.22, 2, 0.25)
+mesh = SubResource("cylinder")
+material_override = SubResource("Mat0")
+
+[node name="Leaf4" type="MeshInstance3D" parent="."]
+position = Vector3(0.8, 1.15, 0)
+rotation_degrees = Vector3(0, -35, 0)
+scale = Vector3(0.87, 0.24, 0.85)
+mesh = SubResource("round")
+material_override = SubResource("Mat1")
+
+[node name="Corn4" type="MeshInstance3D" parent="."]
+position = Vector3(0.89, 1.76, -0.19)
+scale = Vector3(0.36, 0.77, 0.37)
+mesh = SubResource("round")
+material_override = SubResource("Mat2")
+
+[node name="Stalk5" type="MeshInstance3D" parent="."]
+position = Vector3(1.46, 1, 0.22)
+scale = Vector3(0.22, 2, 0.25)
+mesh = SubResource("cylinder")
+material_override = SubResource("Mat0")
+
+[node name="Leaf5" type="MeshInstance3D" parent="."]
+position = Vector3(1.46, 1.15, 0)
+rotation_degrees = Vector3(0, 35, 0)
+scale = Vector3(0.87, 0.24, 0.85)
+mesh = SubResource("round")
+material_override = SubResource("Mat1")
+
+[node name="Corn5" type="MeshInstance3D" parent="."]
+position = Vector3(1.55, 1.76, 0.31)
+scale = Vector3(0.36, 0.77, 0.37)
+mesh = SubResource("round")
+material_override = SubResource("Mat2")
+
+[node name="Stalk6" type="MeshInstance3D" parent="."]
+position = Vector3(1.98, 1, -0.18)
+scale = Vector3(0.22, 2, 0.25)
+mesh = SubResource("cylinder")
+material_override = SubResource("Mat0")
+
+[node name="Leaf6" type="MeshInstance3D" parent="."]
+position = Vector3(1.98, 1.15, 0)
+rotation_degrees = Vector3(0, -35, 0)
+scale = Vector3(0.87, 0.24, 0.85)
+mesh = SubResource("round")
+material_override = SubResource("Mat1")
+
+[node name="Corn6" type="MeshInstance3D" parent="."]
+position = Vector3(2.07, 1.76, -0.19)
+scale = Vector3(0.36, 0.77, 0.37)
+mesh = SubResource("round")
+material_override = SubResource("Mat2")

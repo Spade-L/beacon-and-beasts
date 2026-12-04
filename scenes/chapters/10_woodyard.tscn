@@ -1,0 +1,77 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/seasonal/log_pile.tscn" id="log_pile"]
+[ext_resource type="PackedScene" path="res://scenes/seasonal/snowbank.tscn" id="snowbank"]
+[ext_resource type="PackedScene" path="res://scenes/shelter.tscn" id="shelter"]
+
+[node name="Chapter10" type="Node3D"]
+
+[node name="Spawn" type="Marker3D" parent="."]
+position = Vector3(-15, 0, -9)
+
+[node name="Goal" type="Marker3D" parent="."]
+position = Vector3(13, 0.05, 10)
+
+[node name="Tower" type="Marker3D" parent="."]
+position = Vector3(17, 0, -10)
+
+[node name="LightStart" type="Marker3D" parent="."]
+position = Vector3(1, 0.04, 0)
+
+[node name="Obstacles" type="Node3D" parent="."]
+
+[node name="Shelters" type="Node3D" parent="."]
+
+[node name="WeedPatches" type="Node3D" parent="."]
+
+[node name="LogPile1" parent="Obstacles" instance=ExtResource("log_pile")]
+position = Vector3(-7, 0, -9)
+rotation_degrees = Vector3(0, 16, 0)
+
+[node name="LogPile2" parent="Obstacles" instance=ExtResource("log_pile")]
+position = Vector3(-7, 0, 0)
+rotation_degrees = Vector3(0, 34, 0)
+
+[node name="LogPile3" parent="Obstacles" instance=ExtResource("log_pile")]
+position = Vector3(-6, 0, 7)
+rotation_degrees = Vector3(0, 16, 0)
+
+[node name="LogPile4" parent="Obstacles" instance=ExtResource("log_pile")]
+position = Vector3(0, 0, -5)
+rotation_degrees = Vector3(0, -34, 0)
+
+[node name="LogPile5" parent="Obstacles" instance=ExtResource("log_pile")]
+position = Vector3(3, 0, 2)
+rotation_degrees = Vector3(0, 15, 0)
+
+[node name="LogPile6" parent="Obstacles" instance=ExtResource("log_pile")]
+position = Vector3(7, 0, 7)
+rotation_degrees = Vector3(0, -12, 0)
+
+[node name="LogPile7" parent="Obstacles" instance=ExtResource("log_pile")]
+position = Vector3(10, 0, -2)
+rotation_degrees = Vector3(0, 17, 0)
+
+[node name="Snowbank1" parent="Obstacles" instance=ExtResource("snowbank")]
+position = Vector3(-12, 0, 3)
+rotation_degrees = Vector3(0, 18, 0)
+
+[node name="Snowbank2" parent="Obstacles" instance=ExtResource("snowbank")]
+position = Vector3(0, 0, 11)
+rotation_degrees = Vector3(0, -36, 0)
+
+[node name="Snowbank3" parent="Obstacles" instance=ExtResource("snowbank")]
+position = Vector3(10, 0, -9)
+rotation_degrees = Vector3(0, 38, 0)
+
+[node name="Shelter1" parent="Shelters" instance=ExtResource("shelter")]
+position = Vector3(-13, 0, 8)
+rotation_degrees = Vector3(0, -34, 0)
+
+[node name="Shelter2" parent="Shelters" instance=ExtResource("shelter")]
+position = Vector3(2, 0, 8)
+rotation_degrees = Vector3(0, 158, 0)
+
+[node name="Shelter3" parent="Shelters" instance=ExtResource("shelter")]
+position = Vector3(13, 0, 1)
+rotation_degrees = Vector3(0, 24, 0)

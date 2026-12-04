@@ -1,0 +1,45 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/creature_preview.tscn" id="1"]
+
+[node name="SpeciesSlot" type="Button"]
+custom_minimum_size = Vector2(104, 112)
+size_flags_horizontal = 3
+toggle_mode = true
+
+[node name="Portrait" parent="." instance=ExtResource("1")]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -28.0
+mouse_filter = 2
+interactive = false
+
+[node name="Name" type="Label" parent="."]
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 9.0
+offset_top = -31.0
+offset_right = -42.0
+offset_bottom = -4.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 15
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="Cost" type="Label" parent="."]
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -41.0
+offset_top = -30.0
+offset_right = -8.0
+offset_bottom = -4.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 2
+vertical_alignment = 1
