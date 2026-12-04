@@ -28,6 +28,13 @@ window/stretch/mode="canvas_items"
 
 theme/custom="res://scenes/ui/menu_theme.tres"
 
+[input]
+
+ui_accept={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":4194309), Object(InputEventKey,"keycode":4194310), Object(InputEventKey,"keycode":32), Object(InputEventJoypadButton,"device":-1,"button_index":0)]
+}
+
 [internationalization]
 
 locale/translations=PackedStringArray("res://locale/messages.zh_CN.translation", "res://locale/messages.zh_TW.translation", "res://locale/messages.en.translation", "res://locale/messages.ja.translation")

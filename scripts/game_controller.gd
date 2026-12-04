@@ -23,8 +23,8 @@ const LANGUAGE_NAMES := ["简体中文", "繁體中文", "English", "日本語"]
 const WINDOW_NAMES := ["全屏", "窗口化全屏", "窗口"]
 const CAMERA_NAMES := ["移动鼠标", "按住左键拖动画面"]
 const CONTROL_NAMES := ["键盘", "手柄", "屏幕"]
-const STEALTH_READY_HINTS := ["隐匿就绪 · E", "隐匿就绪 · X", "隐匿就绪"]
-const STEALTH_ACTION_HINTS := [" 按 E 隐匿 3 秒，每局限用一次。", " 按 X 隐匿 3 秒，每局限用一次。", " 点按隐匿按钮可隐匿 3 秒，每局限用一次。"]
+const STEALTH_READY_HINTS := ["隐匿就绪 · E", "隐匿就绪 · A", "隐匿就绪"]
+const STEALTH_ACTION_HINTS := [" 按 E 隐匿 3 秒，每局限用一次。", " 按 A 隐匿 3 秒，每局限用一次。", " 点按隐匿按钮可隐匿 3 秒，每局限用一次。"]
 const STICK_DEAD_ZONE := 0.19
 const GAMEPAD_LOOK_SPEED := 610.0
 const TouchControls := preload("res://scripts/touch_controls.gd")
@@ -108,6 +108,7 @@ var _owned_species := LevelData.PLAYABLE_SPECIES.duplicate()
 var _unlocked_effects: Array[String] = []
 var equipped_effect := ""
 var camera_input_mode := 1
+var _show_round_tips := true
 var control_mode: ControlMode = ControlMode.TOUCH if OS.has_feature("mobile") else ControlMode.KEYBOARD
 var _display_mode := 2
 var _language := 0
@@ -191,6 +192,7 @@ var _last_opening_variants: Dictionary[int, int] = {}
 @onready var music_slider: HSlider = $HUD/SettingsPage/Panel/MusicSlider
 @onready var sfx_slider: HSlider = $HUD/SettingsPage/Panel/SfxSlider
 @onready var window_option: OptionButton = $HUD/SettingsPage/Panel/WindowOption
+@onready var round_tips_toggle: CheckButton = $HUD/SettingsPage/Panel/RoundTipsToggle
 @onready var control_option: OptionButton = $HUD/SettingsPage/Panel/ControlOption
 @onready var camera_option: OptionButton = $HUD/SettingsPage/Panel/CameraOption
 @onready var language_option: OptionButton = $HUD/SettingsPage/Panel/LanguageOption
@@ -266,9 +268,11 @@ func _connect_ui() -> void:
 	_update_volume_labels()
 	window_option.item_selected.connect(_on_window_mode_selected)
 	control_option.item_selected.connect(_on_control_mode_selected)
+	round_tips_toggle.toggled.connect(_on_round_tips_toggled)
 	camera_option.item_selected.connect(_on_camera_mode_selected)
 	touch_controls.camera_dragged.connect(role_camera.orbit_mouse)
 	touch_controls.stealth_pressed.connect(_activate_creature_stealth)
+	touch_controls.tips_confirmed.connect(_dismiss_round_tips)
 	language_option.item_selected.connect(_on_language_selected)
 	character_panel.species_selected.connect(_on_species_selected)
 	character_panel.unlock_requested.connect(_on_unlock_requested)
@@ -347,6 +351,7 @@ func _load_settings() -> void:
 		control_option.add_item(label)
 	if settings.load(SETTINGS_PATH) == OK:
 		control_mode = clampi(int(settings.get_value("controls", "input_mode", control_mode)), ControlMode.KEYBOARD, ControlMode.TOUCH) as ControlMode
+		_show_round_tips = bool(settings.get_value("controls", "show_round_tips", true))
 		var music: Variant = settings.get_value("audio", "music", 75.0)
 		var sfx: Variant = settings.get_value("audio", "sfx", 85.0)
 		camera_input_mode = clampi(int(settings.get_value("controls", "camera_mode", 1)), 0, 1)
@@ -364,6 +369,7 @@ func _setup_settings_options() -> void:
 	window_option.select(_display_mode)
 	camera_option.select(camera_input_mode)
 	control_option.select(control_mode)
+	round_tips_toggle.set_pressed_no_signal(_show_round_tips)
 	camera_option.disabled = control_mode != ControlMode.KEYBOARD
 	# Keep the names readable in their own language while browsing the list.
 	language_option.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -383,6 +389,7 @@ func _save_settings() -> void:
 	settings.set_value("audio", "sfx", sfx_slider.value)
 	settings.set_value("controls", "camera_mode", camera_input_mode)
 	settings.set_value("controls", "input_mode", control_mode)
+	settings.set_value("controls", "show_round_tips", _show_round_tips)
 	settings.set_value("display", "window_mode", _display_mode)
 	settings.set_value("general", "language", LANGUAGES[_language])
 	var error := settings.save(SETTINGS_PATH)
@@ -428,6 +435,16 @@ func _on_control_mode_selected(index: int) -> void:
 	_sync_round_input()
 	_update_hud()
 	_save_settings()
+
+func _on_round_tips_toggled(enabled: bool) -> void:
+	_show_round_tips = enabled
+	if not enabled:
+		_dismiss_round_tips()
+	_save_settings()
+
+func _dismiss_round_tips() -> void:
+	hint_label.hide()
+	touch_controls.set_tips_visible(false)
 
 func _on_language_selected(index: int) -> void:
 	if index < 0 or index >= LANGUAGES.size():
@@ -627,8 +644,9 @@ func _sync_round_input() -> void:
 	var active := _round_input_active()
 	var touch_mode := control_mode == ControlMode.TOUCH
 	touch_controls.set_active(active and touch_mode)
-	hint_label.offset_left = 200.0 if touch_mode else 16.0
-	hint_label.offset_right = -172.0 if touch_mode else -16.0
+	touch_controls.set_tips_visible(active and touch_mode and hint_label.visible)
+	hint_label.offset_left = 16.0
+	hint_label.offset_right = -184.0 if touch_mode else -16.0
 	if active and control_mode == ControlMode.KEYBOARD and camera_input_mode == 0:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	else:
@@ -697,7 +715,7 @@ func _reset_round() -> void:
 	_escape_time = -1.0
 	_round_result = ""
 	_round_reward = 0
-	hint_label.show()
+	hint_label.visible = _show_round_tips
 	combo = 0.0
 	exposure = 0.0
 	stamina = 1.0
@@ -1047,10 +1065,10 @@ func _update_hud() -> void:
 			hint_label.text += tr(" %s视角。Esc 暂停。") % _mouse_camera_instruction()
 			hint_label.text += tr(" 按 Enter 收起提示。")
 		ControlMode.GAMEPAD:
-			hint_label.text = (tr("左摇杆移动，右摇杆转动视角，Start 暂停。按 Y 收起提示。")
+			hint_label.text = (tr("左摇杆移动，右摇杆转动视角，Start 暂停。按 B 收起提示。")
 				+ (tr(STEALTH_ACTION_HINTS[control_mode]) if has_stealth else ""))
 		ControlMode.TOUCH:
-			hint_label.text = (tr("左下摇杆移动，滑动画面转动视角。点按此处收起提示。")
+			hint_label.text = (tr("左下摇杆移动，滑动画面转动视角。")
 				+ (tr(STEALTH_ACTION_HINTS[control_mode]) if has_stealth else ""))
 	pause_button.text = tr("暂停")
 	pause_button.visible = screen == "game" and not round_finished and not paused
@@ -1081,7 +1099,7 @@ func _finish_round(success: bool, message: String) -> void:
 	if _round_reward > 0:
 		_award_coins(_round_reward)
 	result_label.text = ""
-	hint_label.hide()
+	_dismiss_round_tips()
 	_update_hud()
 	_update_round_results()
 	round_results.show()
@@ -1561,7 +1579,7 @@ func _input(event: InputEvent) -> void:
 					KEY_ENTER, KEY_KP_ENTER:
 						if not running or leave_online_dialog.visible or not hint_label.visible:
 							return
-						hint_label.hide()
+						_dismiss_round_tips()
 					_: return
 			"faction":
 				match event.keycode:
@@ -1590,16 +1608,16 @@ func _handle_gamepad_button(button: JoyButton) -> bool:
 				_confirm_leave_online_round()
 				return true
 			return false
-		match button:
-			JOY_BUTTON_START, JOY_BUTTON_B:
-				_on_game_menu_pressed()
-			JOY_BUTTON_X:
-				_activate_creature_stealth()
-			JOY_BUTTON_Y:
-				if _round_input_active():
-					hint_label.hide()
-			_: return false
-		return true
+		if button == JOY_BUTTON_START or (paused and button == JOY_BUTTON_B):
+			_on_game_menu_pressed()
+			return true
+		if _round_input_active():
+			match button:
+				JOY_BUTTON_A: _activate_creature_stealth()
+				JOY_BUTTON_B: _dismiss_round_tips()
+				_: return false
+			return true
+		return false
 	if settings_page.visible and button == JOY_BUTTON_B:
 		if _settings_popup_visible():
 			return false
@@ -1790,6 +1808,7 @@ func _finish_online_round(outcome: int, state: Dictionary) -> void:
 	_stop_round_audio()
 	_sync_round_input()
 	result_label.text = tr(ROUND_OUTCOME_MESSAGES[outcome])
+	_dismiss_round_tips()
 	_update_hud()
 	if control_mode == ControlMode.GAMEPAD and finish_button.visible:
 		finish_button.grab_focus()
@@ -1831,9 +1850,9 @@ func _update_online_hud() -> void:
 			hint_label.text = tr("WASD 或方向键%s。%s视角。Esc 离开联机。") % [objective, _mouse_camera_instruction()]
 			hint_label.text += tr(" 按 Enter 收起提示。")
 		ControlMode.GAMEPAD:
-			hint_label.text = tr("左摇杆移动，右摇杆转动视角，Start 离开联机。按 Y 收起提示。")
+			hint_label.text = tr("左摇杆移动，右摇杆转动视角，Start 离开联机。按 B 收起提示。")
 		ControlMode.TOUCH:
-			hint_label.text = tr("左下摇杆移动，滑动画面转动视角。点按此处收起提示。")
+			hint_label.text = tr("左下摇杆移动，滑动画面转动视角。")
 	ability_label.hide()
 	if _online_slot > 0:
 		_show_respawn_countdown(_online_slot - 1)

@@ -2,6 +2,7 @@ extends Control
 
 signal camera_dragged(motion: Vector2)
 signal stealth_pressed
+signal tips_confirmed
 
 const STICK_RADIUS := 70.0
 const STICK_TRAVEL := 52.0
@@ -15,10 +16,11 @@ var movement := Vector2.ZERO
 var _stick_pointer := NO_POINTER
 var _camera_pointer := NO_POINTER
 var _skill_pointer := NO_POINTER
+var _tips_pointer := NO_POINTER
 var _stick_offset := Vector2.ZERO
 
 @onready var _stealth: Button = $Stealth
-@onready var _hint: Label = $"../HintLabel"
+@onready var _confirm_tips: Button = $ConfirmTips
 
 func set_active(active: bool) -> void:
 	visible = active
@@ -27,7 +29,11 @@ func set_active(active: bool) -> void:
 		_stick_pointer = NO_POINTER
 		_camera_pointer = NO_POINTER
 		_skill_pointer = NO_POINTER
+		_tips_pointer = NO_POINTER
 		_set_stick_offset(Vector2.ZERO)
+
+func set_tips_visible(show_tips: bool) -> void:
+	_confirm_tips.visible = show_tips
 
 func set_stealth_available(equipped: bool, usable: bool) -> void:
 	_stealth.visible = equipped
@@ -61,6 +67,10 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _pointer_press(pointer: int, point: Vector2) -> bool:
+	if _confirm_tips.visible and _confirm_tips.get_rect().has_point(point):
+		_tips_pointer = pointer
+		tips_confirmed.emit()
+		return true
 	if _stealth.visible and _stealth.get_rect().has_point(point):
 		if _skill_pointer == NO_POINTER:
 			_skill_pointer = pointer
@@ -72,9 +82,6 @@ func _pointer_press(pointer: int, point: Vector2) -> bool:
 			_stick_pointer = pointer
 			_set_stick_offset(point - _stick_center())
 		return true
-	if _hint.visible and _hint.get_rect().has_point(point):
-		_hint.hide()
-		return true
 	if point.y >= 106.0 and _camera_pointer == NO_POINTER:
 		_camera_pointer = pointer
 		return true
@@ -85,7 +92,7 @@ func _pointer_move(pointer: int, point: Vector2, relative: Vector2) -> bool:
 		_set_stick_offset(point - _stick_center())
 	elif pointer == _camera_pointer:
 		camera_dragged.emit(relative)
-	elif pointer != _skill_pointer:
+	elif pointer != _skill_pointer and pointer != _tips_pointer:
 		return false
 	return true
 
@@ -97,6 +104,8 @@ func _pointer_release(pointer: int) -> bool:
 		_camera_pointer = NO_POINTER
 	elif pointer == _skill_pointer:
 		_skill_pointer = NO_POINTER
+	elif pointer == _tips_pointer:
+		_tips_pointer = NO_POINTER
 	else:
 		return false
 	return true
