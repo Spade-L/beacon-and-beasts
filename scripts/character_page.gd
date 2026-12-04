@@ -19,13 +19,14 @@ const PreviewScript := preload("res://scripts/creature_preview.gd")
 @onready var name_label: Label = $Stage/Name
 @onready var details: Label = $Stage/Details
 @onready var balance_label: Label = $Balance
-@onready var unlock_button: Button = $Unlock
-@onready var cosmetic_button: Button = $Cosmetic
-@onready var custom_button: Button = $Custom
-@onready var color_picker: ColorPickerButton = $CustomColor
-@onready var special_effect_button: Button = $SpecialEffect
+@onready var unlock_button: Button = $Actions/Unlock
+@onready var owned_actions: VBoxContainer = $Actions/OwnedActions
+@onready var cosmetic_button: Button = $Actions/OwnedActions/Colors/Cosmetic
+@onready var custom_button: Button = $Actions/OwnedActions/Colors/Custom
+@onready var color_picker: ColorPickerButton = $Actions/OwnedActions/Colors/CustomColor
+@onready var special_effect_button: Button = $Actions/OwnedActions/SpecialEffect
 @onready var next_button: Button = $Next
-@onready var notice: Label = $Notice
+@onready var notice: Label = $Actions/Notice
 
 var _slots: Array[Button] = []
 var _species_order: Array[int] = LevelData.PLAYABLE_SPECIES.duplicate()
@@ -77,9 +78,8 @@ func show_species(species_index: int, owned: Array[int], coins: int, price: int,
 	unlock_button.visible = not is_owned
 	unlock_button.disabled = coins < price
 	unlock_button.text = tr("解锁 · %d 金币") % price if coins >= price else tr("还差 %d 金币") % (price - coins)
-	cosmetic_button.visible = is_owned
+	owned_actions.visible = is_owned
 	cosmetic_button.text = tr("切换配色  %d / 3") % (palette + 1)
-	special_effect_button.visible = is_owned
 	if effect_equipped:
 		special_effect_button.text = tr("已装备 · 隐匿 3 秒（卸下）")
 	elif effect_unlocked:

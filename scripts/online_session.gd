@@ -4,7 +4,7 @@ signal lobby_changed
 signal connection_lost(message: String)
 signal round_started(chapter: int)
 signal snapshot_received(state: Dictionary)
-signal round_ended(beacon_won: bool, state: Dictionary)
+signal round_ended(outcome: int, state: Dictionary)
 signal returned_to_room
 signal slot_vacated(slot: int)
 
@@ -155,9 +155,9 @@ func send_snapshot(state: Dictionary) -> void:
 	if is_host() and in_round and not multiplayer.get_peers().is_empty():
 		_receive_snapshot.rpc(round_id, state)
 
-func end_round(beacon_won: bool, state: Dictionary) -> void:
+func end_round(outcome: int, state: Dictionary) -> void:
 	if is_host() and in_round:
-		_finish_round.rpc(round_id, beacon_won, state)
+		_finish_round.rpc(round_id, outcome, state)
 
 func return_to_room() -> void:
 	if is_host() and in_round:
@@ -275,9 +275,9 @@ func _receive_snapshot(id: int, state: Dictionary) -> void:
 		snapshot_received.emit(state)
 
 @rpc("authority", "call_local", "reliable")
-func _finish_round(id: int, beacon_won: bool, state: Dictionary) -> void:
+func _finish_round(id: int, outcome: int, state: Dictionary) -> void:
 	if in_round and id == round_id:
-		round_ended.emit(beacon_won, state)
+		round_ended.emit(outcome, state)
 
 @rpc("authority", "call_local", "reliable")
 func _back_to_room(id: int) -> void:

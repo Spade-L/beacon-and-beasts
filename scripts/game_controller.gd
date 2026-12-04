@@ -39,7 +39,15 @@ const BeaconAppearancePage := preload("res://scripts/beacon_appearance_page.gd")
 const OnlineSession := preload("res://scripts/online_session.gd")
 const OnlineRoomPage := preload("res://scripts/online_room_page.gd")
 const ModeSelectPage := preload("res://scripts/mode_select_page.gd")
+enum RoundOutcome { BEACON_WIN, CREATURE_WIN, DRAW }
+
 const NETWORK_TICK := 0.05
+const RESPAWN_DELAYS := [3.0, 10.0, 30.0]
+const ROUND_OUTCOME_MESSAGES := [
+	"灯塔方胜利",
+	"生物方胜利",
+	"平局 · 恰好一半生物抵达农田",
+]
 const SQUAD_PALETTES := [
 	[Color(0.18, 0.72, 0.82), Color(0.93, 0.40, 0.22), Color(0.57, 0.79, 0.27), Color(0.68, 0.40, 0.88)],
 	[Color(0.25, 0.54, 0.86), Color(0.96, 0.67, 0.20), Color(0.87, 0.32, 0.42), Color(0.34, 0.76, 0.66)],
@@ -65,7 +73,6 @@ var time_left := 75.0
 var score := 0
 var coins := 120
 var _round_coins := 0
-var _round_captures := 0
 var _escape_time := -1.0
 var _round_result := ""
 var _round_reward := 0
@@ -100,7 +107,8 @@ var _online_clock := 0.0
 var _online_slot := -1
 var _online_focused := true
 var _online_snapshot: Dictionary = {}
-var _captures := PackedInt32Array([0, 0, 0, 0])
+var _captures := PackedInt32Array()
+var _respawn_at := PackedFloat64Array()
 var _online_stamina := PackedFloat32Array([1.0, 1.0, 1.0, 1.0])
 var _solo_role := "beacon"
 var _solo_chapter := 0
@@ -217,18 +225,13 @@ func _physics_process(delta: float) -> void:
 			online.send_snapshot(_capture_online_state())
 
 func _advance_round(delta: float) -> void:
+	delta = minf(delta, time_left)
 	elapsed += delta
 	time_left = maxf(0.0, time_left - delta)
 	_update_ability_timers(delta)
 	_update_round(delta)
+	_update_round_outcome()
 	_update_hud()
-	if running and time_left <= 0.0:
-		if online.in_round:
-			online.end_round(true, _capture_online_state())
-		elif role == "beacon":
-			_finish_round(false, "生物冲过了最后一片田埂")
-		else:
-			_finish_round(true, "你在灯影里撑到了最后")
 
 func _connect_ui() -> void:
 	$HUD/Pages/MainMenuPage/StartButton.pressed.connect(_on_main_start_pressed)
@@ -607,7 +610,10 @@ func _reset_round() -> void:
 	time_left = 75.0
 	score = 0
 	_round_coins = 0
-	_round_captures = 0
+	_captures.resize(creatures.size())
+	_captures.fill(0)
+	_respawn_at.resize(creatures.size())
+	_respawn_at.fill(0.0)
 	_escape_time = -1.0
 	_round_result = ""
 	_round_reward = 0
@@ -701,15 +707,21 @@ func _update_round(delta: float) -> void:
 	else:
 		beacon.patrol(elapsed, LevelData.LIGHT_MOVE_SPEED * delta, world)
 
-	var escaped_this_frame := 0
 	for index in range(creatures.size()):
 		var animal := creatures[index]
 		if creature_escaped[index]:
-			escaped_this_frame += 1
 			animal.animate_idle(delta)
 			continue
-		var previous := animal.global_position
 		var player_controlled := _is_creature_controlled(index)
+		if _respawn_at[index] > 0.0:
+			if elapsed >= _respawn_at[index]:
+				_respawn_at[index] = 0.0
+				animal.return_to_spawn()
+				animal.show()
+				if not player_controlled:
+					_assign_ai_route(index)
+			continue
+		var previous := animal.global_position
 		var lit := beacon.is_creature_lit(animal, world)
 		_update_light_slowdown(index, lit, delta)
 		if player_controlled:
@@ -748,27 +760,27 @@ func _update_round(delta: float) -> void:
 			_play_event_sound(GAME_FEEDBACK_SOUND)
 			if index == 0 and stealth_remaining > 0.0:
 				_stop_creature_stealth()
-			animal.return_to_spawn()
+			animal.round_sound.stop()
+			animal.hide()
 			light_slowdown[index] = 0.0
-			if not player_controlled:
-				_assign_ai_route(index)
+			var delay := float(RESPAWN_DELAYS[mini(_captures[index], RESPAWN_DELAYS.size() - 1)])
+			_captures[index] += 1
+			_respawn_at[index] = elapsed + delay
 			if online_round:
-				_captures[index] += 1
-				_set_online_message("%s 被抓到，已回出生点。", _species_for_creature(index))
+				_set_online_message("%s 被抓到，正在等待复活。", _species_for_creature(index))
 			elif role == "beacon":
 				score += 35
-				_round_captures += 1
 				_round_coins += 3
-				result_label.text = tr("%s 被抓到，回出生点了！ +35 分 +3 金币") % tr(LevelData.SPECIES[_species_for_creature(index)]["name"])
+				result_label.text = tr("%s 被抓到！ +35 分 +3 金币") % tr(LevelData.SPECIES[_species_for_creature(index)]["name"])
 			elif index == 0:
 				score = maxi(0, score - 25)
-				result_label.text = tr("你被抓到啦，回出生点再出发！-25 分")
+				result_label.text = tr("你被抓到了！-25 分")
+			continue
 
 		if world.has_reached_farm(animal.global_position):
 			creature_escaped[index] = true
 			animal.round_sound.stop()
 			creature_exposure[index] = 0.0
-			escaped_this_frame += 1
 			if online_round:
 				_set_online_message("%s 抵达农田！", _species_for_creature(index))
 			elif role == "creature" and index == 0:
@@ -776,11 +788,38 @@ func _update_round(delta: float) -> void:
 				score += 120 + int(time_left)
 				result_label.text = tr("%s 成功抵达农田！") % tr(LevelData.SPECIES[_species_for_creature(index)]["name"])
 
-	if escaped_this_frame == creatures.size():
-		if online_round:
-			online.end_round(false, _capture_online_state())
+func _update_round_outcome() -> void:
+	var arrived := creature_escaped.count(true)
+	var total := creatures.size()
+	if arrived == total:
+		_end_round(RoundOutcome.CREATURE_WIN)
+	elif time_left <= 0.0:
+		if arrived * 2 == total:
+			_end_round(RoundOutcome.DRAW)
+		elif arrived * 2 > total:
+			_end_round(RoundOutcome.CREATURE_WIN)
 		else:
-			_finish_round(role == "creature", "四只动物都潜入成功" if role == "creature" else "四只动物都进入了农田")
+			_end_round(RoundOutcome.BEACON_WIN)
+	else:
+		var awaiting_respawn := 0
+		for deadline in _respawn_at:
+			if deadline > 0.0:
+				awaiting_respawn += 1
+		if arrived + awaiting_respawn == total:
+			_end_round(RoundOutcome.BEACON_WIN)
+
+func _end_round(outcome: RoundOutcome) -> void:
+	if online.in_round:
+		online.end_round(outcome, _capture_online_state())
+	else:
+		var won := outcome == RoundOutcome.BEACON_WIN if role == "beacon" else outcome == RoundOutcome.CREATURE_WIN
+		_finish_round(won, ROUND_OUTCOME_MESSAGES[outcome])
+
+func _total_captures() -> int:
+	var total := 0
+	for count in _captures:
+		total += count
+	return total
 
 func _is_creature_controlled(index: int) -> bool:
 	return online.slots[index + 1] != 0 if online.in_round else role == "creature" and index == 0
@@ -914,7 +953,14 @@ func _update_hud() -> void:
 	hint_label.text += tr(" 按 Enter 收起提示。")
 	pause_button.visible = screen == "game" and not round_finished and not paused
 	finish_button.hide()
+	if role == "creature":
+		_show_respawn_countdown(0)
 	ability_panel.visible = ability_label.visible
+
+func _show_respawn_countdown(index: int) -> void:
+	if running and _respawn_at[index] > 0.0:
+		ability_label.show()
+		ability_label.text = tr("复活倒计时 %d 秒") % maxi(1, ceili(_respawn_at[index] - elapsed - 0.000001))
 
 func _finish_round(success: bool, message: String) -> void:
 	if not running:
@@ -947,7 +993,7 @@ func _update_round_results() -> void:
 	if creature_side:
 		round_results.get_node("%PerformanceValue").text = tr("%.1f 秒") % _escape_time if _escape_time >= 0.0 else tr("未逃脱")
 	else:
-		round_results.get_node("%PerformanceValue").text = str(_round_captures)
+		round_results.get_node("%PerformanceValue").text = str(_total_captures())
 	round_results.get_node("%EarnedValue").text = "+%d" % _round_reward
 	round_results.get_node("%BalanceValue").text = "%d + %d = %d" % [coins - _round_reward, _round_reward, coins]
 
@@ -1122,7 +1168,7 @@ func _sync_effect_visuals() -> void:
 	beacon.set_fall_effect(_appearance["fall_effect"] if not online.in_round and role == "beacon" and screen == "game" else "")
 
 func _activate_creature_stealth() -> void:
-	if not running or not _has_effect(CREATURE_EFFECT) or creature_escaped[0]:
+	if not running or not _has_effect(CREATURE_EFFECT) or creature_escaped[0] or _respawn_at[0] > 0.0:
 		return
 	if stealth_remaining > 0.0 or stealth_cooldown_remaining > 0.0:
 		return
@@ -1466,7 +1512,6 @@ func _start_online_round(chapter: int) -> void:
 	current_level = chapter
 	_online_clock = 0.0
 	_online_snapshot.clear()
-	_captures.fill(0)
 	_online_stamina.fill(1.0)
 	role_camera.reset_orbit()
 	_setup_squad()
@@ -1504,6 +1549,7 @@ func _capture_online_state() -> Dictionary:
 		"headings": headings,
 		"escaped": escaped,
 		"captures": _captures.duplicate(),
+		"respawn_at": _respawn_at.duplicate(),
 		"elapsed": elapsed,
 		"time_left": time_left,
 		"message": _online_message,
@@ -1519,14 +1565,18 @@ func _receive_online_snapshot(state: Dictionary) -> void:
 	_set_online_message(state["message"], state.get("message_species", -1))
 	var escaped: PackedByteArray = state["escaped"]
 	var captures: PackedInt32Array = state["captures"]
+	var respawn_at: PackedFloat64Array = state["respawn_at"]
 	var positions: PackedVector3Array = state["positions"]
 	for index in range(creatures.size()):
-		if captures[index] != _captures[index]:
-			creatures[index].return_to_spawn()
-			creatures[index].global_position = positions[index]
-		if escaped[index] and not creature_escaped[index]:
-			creatures[index].round_sound.stop()
+		var animal := creatures[index]
+		if respawn_at[index] == 0.0 and (_respawn_at[index] > 0.0 or captures[index] != _captures[index]):
+			animal.return_to_spawn()
+			animal.global_position = positions[index]
+		if respawn_at[index] > 0.0 or (escaped[index] and not creature_escaped[index]):
+			animal.round_sound.stop()
+		animal.visible = respawn_at[index] == 0.0
 		creature_escaped[index] = escaped[index] != 0
+	_respawn_at = respawn_at
 	if captures != _captures:
 		_play_event_sound(GAME_FEEDBACK_SOUND)
 	_captures = captures
@@ -1544,12 +1594,14 @@ func _render_online_snapshot(delta: float, snap := false) -> void:
 		var previous := animal.global_position
 		animal.global_position = previous.lerp(positions[index], blend)
 		animal.rotation.y = lerp_angle(animal.rotation.y, headings[index], blend)
+		if _respawn_at[index] > 0.0:
+			continue
 		if creature_escaped[index]:
 			animal.animate_idle(delta)
 		else:
 			animal.update_round_audio(elapsed, animal.animate_motion(delta, previous))
 
-func _finish_online_round(beacon_won: bool, state: Dictionary) -> void:
+func _finish_online_round(outcome: int, state: Dictionary) -> void:
 	if not online.is_host():
 		_receive_online_snapshot(state)
 		_render_online_snapshot(0.0, true)
@@ -1558,7 +1610,7 @@ func _finish_online_round(beacon_won: bool, state: Dictionary) -> void:
 	leave_online_dialog.hide()
 	_stop_round_audio()
 	_sync_mouse_mode()
-	result_label.text = tr("灯塔胜利 · 守住了农田") if beacon_won else tr("生物胜利 · 四只生物均抵达农田")
+	result_label.text = tr(ROUND_OUTCOME_MESSAGES[outcome])
 	_update_hud()
 
 func _return_to_online_room() -> void:
@@ -1581,7 +1633,7 @@ func _clear_online_round() -> void:
 	_reset_round()
 
 func _on_online_slot_vacated(slot: int) -> void:
-	if running and slot > 0 and not creature_escaped[slot - 1]:
+	if running and slot > 0 and not creature_escaped[slot - 1] and _respawn_at[slot - 1] == 0.0:
 		_assign_ai_route(slot - 1)
 	if running:
 		_set_online_message("一位玩家已离开，AI 接管了该位置。")
@@ -1590,17 +1642,16 @@ func _update_online_hud() -> void:
 	var escaped := creature_escaped.count(true)
 	var title := tr("灯塔") if _online_slot == 0 else tr(LevelData.SPECIES[OnlineSession.SPECIES[_online_slot - 1]]["name"])
 	game_role_label.text = tr("联机 · %s") % title
-	var captures := 0
-	for count: int in _captures:
-		captures += count
-	score_label.text = tr("抓获 %d") % captures
-	coins_label.text = tr("抵达 %d / 4") % escaped
+	score_label.text = tr("抓获 %d") % _total_captures()
+	coins_label.text = tr("抵达 %d / %d") % [escaped, creatures.size()]
 	var objective := tr("移动光圈，守住农田") if _online_slot == 0 else tr("避开光圈，和队友一起抵达农田")
 	var camera_instruction := tr("拖动鼠标以转动") if camera_input_mode == 0 else tr("按住左键拖动视角")
 	hint_label.text = tr("WASD 或方向键%s。%s视角。Esc 离开联机。") % [objective, camera_instruction]
 	hint_label.text += tr(" 按 Enter 收起提示。")
 	ability_label.hide()
-	ability_panel.hide()
+	if _online_slot > 0:
+		_show_respawn_countdown(_online_slot - 1)
+	ability_panel.visible = ability_label.visible
 	pause_button.hide()
 	finish_button.visible = round_finished and online.is_host()
 	finish_button.text = tr("返回房间")

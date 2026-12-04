@@ -118,47 +118,51 @@ theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 12
 columns = 3
 
-[node name="Unlock" type="Button" parent="."]
+[node name="Actions" type="VBoxContainer" parent="."]
 anchor_right = 0.42
 offset_left = 44.0
-offset_top = 518.0
+offset_top = 502.0
 offset_right = -44.0
-offset_bottom = 566.0
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Unlock" type="Button" parent="Actions"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
 theme_override_colors/font_color = Color(0.137255, 0.282353, 0.505882, 1)
 theme_override_colors/font_hover_color = Color(0.078431, 0.152941, 0.286275, 1)
 theme_override_styles/normal = SubResource("Accent")
 theme_override_styles/hover = SubResource("Accent")
 
-[node name="Cosmetic" type="Button" parent="."]
-anchor_right = 0.21
-offset_left = 44.0
-offset_top = 508.0
-offset_right = -6.0
-offset_bottom = 548.0
+[node name="OwnedActions" type="VBoxContainer" parent="Actions"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Colors" type="HBoxContainer" parent="Actions/OwnedActions"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Cosmetic" type="Button" parent="Actions/OwnedActions/Colors"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 16
 
-[node name="Custom" type="Button" parent="."]
-anchor_left = 0.21
-anchor_right = 0.42
-offset_left = 6.0
-offset_top = 508.0
-offset_right = -44.0
-offset_bottom = 548.0
+[node name="Custom" type="Button" parent="Actions/OwnedActions/Colors"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 16
 
-[node name="CustomColor" type="ColorPickerButton" parent="."]
+[node name="CustomColor" type="ColorPickerButton" parent="Actions/OwnedActions/Colors"]
 visible = false
-anchor_left = 0.21
-anchor_right = 0.42
-offset_left = 6.0
-offset_top = 508.0
-offset_right = -44.0
-offset_bottom = 548.0
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 16
 edit_alpha = false
 tooltip_text = "编辑生物颜色"
 
-[node name="Caption" type="Label" parent="CustomColor"]
+[node name="Caption" type="Label" parent="Actions/OwnedActions/Colors/CustomColor"]
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
@@ -170,20 +174,13 @@ text = "编辑生物颜色"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="SpecialEffect" type="Button" parent="."]
-anchor_right = 0.42
-offset_left = 44.0
-offset_top = 555.0
-offset_right = -44.0
-offset_bottom = 595.0
+[node name="SpecialEffect" type="Button" parent="Actions/OwnedActions"]
+layout_mode = 2
 theme_override_font_sizes/font_size = 16
 
-[node name="Notice" type="Label" parent="."]
-anchor_right = 0.42
-offset_left = 44.0
-offset_top = 598.0
-offset_right = -44.0
-offset_bottom = 628.0
+[node name="Notice" type="Label" parent="Actions"]
+layout_mode = 2
+mouse_filter = 2
 theme_override_font_sizes/font_size = 13
 theme_override_colors/font_color = Color(0.572549, 0.247059, 0.129412, 1)
 
@@ -191,9 +188,9 @@ theme_override_colors/font_color = Color(0.572549, 0.247059, 0.129412, 1)
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 44.0
-offset_top = -85.0
+offset_top = -74.0
 offset_right = 171.0
-offset_bottom = -31.0
+offset_bottom = -20.0
 text = "返回"
 
 [node name="Next" type="Button" parent="."]
@@ -202,9 +199,9 @@ anchor_top = 1.0
 anchor_right = 0.42
 anchor_bottom = 1.0
 offset_left = -243.0
-offset_top = -85.0
+offset_top = -74.0
 offset_right = -44.0
-offset_bottom = -31.0
+offset_bottom = -20.0
 theme_override_colors/font_color = Color(0.137255, 0.282353, 0.505882, 1)
 theme_override_colors/font_hover_color = Color(0.078431, 0.152941, 0.286275, 1)
 theme_override_styles/normal = SubResource("Accent")
