@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/beacon_preview.tscn" id="3"]
 
 [sub_resource type="StyleBoxFlat" id="Accent"]
-bg_color = Color(1, 0.79, 0.37, 1)
+bg_color = Color(0.956863, 0.584314, 0.423529, 1)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
@@ -22,7 +22,7 @@ script = ExtResource("1")
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.068, 0.114, 0.148, 1)
+color = Color(0.952941, 0.941176, 0.909804, 1)
 
 [node name="Preview" parent="." instance=ExtResource("3")]
 anchor_left = 0.40
@@ -46,7 +46,7 @@ text = "灯光配置"
 
 [node name="Balance" type="Label" parent="Options/Header"]
 unique_name_in_owner = true
-theme_override_colors/font_color = Color(1, 0.82, 0.43, 1)
+theme_override_colors/font_color = Color(0.572549, 0.247059, 0.129412, 1)
 
 [node name="ColorLabel" type="Label" parent="Options"]
 custom_minimum_size = Vector2(0, 42)
@@ -72,8 +72,8 @@ tooltip_text = "编辑灯光颜色"
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.97, 0.88, 1)
-theme_override_colors/font_outline_color = Color(0.06, 0.09, 0.12, 1)
+theme_override_colors/font_color = Color(0.952941, 0.941176, 0.909804, 1)
+theme_override_colors/font_outline_color = Color(0.078431, 0.152941, 0.286275, 1)
 theme_override_constants/outline_size = 7
 text = "编辑灯光颜色"
 horizontal_alignment = 1
@@ -96,7 +96,7 @@ custom_minimum_size = Vector2(0, 42)
 [node name="Notice" type="Label" parent="Options"]
 unique_name_in_owner = true
 theme_override_font_sizes/font_size = 16
-theme_override_colors/font_color = Color(1, 0.82, 0.43, 1)
+theme_override_colors/font_color = Color(0.572549, 0.247059, 0.129412, 1)
 autowrap_mode = 3
 
 [node name="Navigation" type="HBoxContainer" parent="."]
@@ -117,8 +117,8 @@ text = "返回"
 [node name="Next" type="Button" parent="Navigation"]
 unique_name_in_owner = true
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.13, 0.14, 0.17, 1)
-theme_override_colors/font_hover_color = Color(0.13, 0.14, 0.17, 1)
+theme_override_colors/font_color = Color(0.137255, 0.282353, 0.505882, 1)
+theme_override_colors/font_hover_color = Color(0.078431, 0.152941, 0.286275, 1)
 theme_override_styles/normal = SubResource("Accent")
 theme_override_styles/hover = SubResource("Accent")
 text = "选择地图  →"

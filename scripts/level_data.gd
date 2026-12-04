@@ -3,6 +3,7 @@ class_name LevelData
 
 enum DayPeriod { DAY, DUSK, NIGHT }
 const DAY_PERIOD_NAMES: Array[String] = ["白天", "黄昏", "夜晚"]
+const DAY_LIGHT_COLORS: Array[Color] = [Color("#ffe1af"), Color("#ff9569"), Color("#98b5ef")]
 
 const LIGHT_MOVE_SPEED := 4.2
 const CREATURE_SPAWN := Vector3(-16.0, 0.0, -11.0)

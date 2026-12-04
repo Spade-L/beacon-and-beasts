@@ -60,7 +60,7 @@ func show_species(species_index: int, owned: Array[int], coins: int, price: int,
 		var label := slot.get_node("Name") as Label
 		var cost := slot.get_node("Cost") as Label
 		var portrait := slot.get_node("Portrait") as PreviewScript
-		var label_color := Color("#202831") if selected else Color("#f5eddb")
+		var label_color := Color("#142749")
 		label.modulate = label_color
 		cost.modulate = label_color
 		cost.text = "" if owned.has(slot_species) else tr("%d 金") % price

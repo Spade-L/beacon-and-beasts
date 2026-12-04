@@ -7,7 +7,7 @@
 
 [sub_resource type="Gradient" id="BottomFade"]
 offsets = PackedFloat32Array(0, 0.38, 1)
-colors = PackedColorArray(0.045, 0.075, 0.082, 0, 0.045, 0.075, 0.082, 0.84, 0.045, 0.075, 0.082, 0.99)
+colors = PackedColorArray(0.137255, 0.282353, 0.505882, 0, 0.137255, 0.282353, 0.505882, 0.88, 0.137255, 0.282353, 0.505882, 1)
 
 [sub_resource type="GradientTexture2D" id="FadeTexture"]
 gradient = SubResource("BottomFade")
@@ -22,21 +22,21 @@ border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(1, 0.82, 0.43, 0.95)
+border_color = Color(0.956863, 0.584314, 0.423529, 0.95)
 corner_radius_top_left = 12
 corner_radius_top_right = 12
 corner_radius_bottom_left = 12
 corner_radius_bottom_right = 12
 
 [sub_resource type="StyleBoxFlat" id="ButtonNormal"]
-bg_color = Color(1, 0.79, 0.37, 1)
+bg_color = Color(0.956863, 0.584314, 0.423529, 1)
 corner_radius_top_left = 9
 corner_radius_top_right = 9
 corner_radius_bottom_left = 9
 corner_radius_bottom_right = 9
 
 [sub_resource type="StyleBoxFlat" id="ButtonHover"]
-bg_color = Color(1, 0.88, 0.58, 1)
+bg_color = Color(1.000000, 0.823529, 0.737255, 1)
 corner_radius_top_left = 9
 corner_radius_top_right = 9
 corner_radius_bottom_left = 9
@@ -81,7 +81,7 @@ layout_mode = 1
 anchor_right = 0.5
 anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.025, 0.048, 0.058, 0.34)
+color = Color(0.078431, 0.152941, 0.286275, 0.34)
 visible = false
 
 [node name="RightDim" type="ColorRect" parent="."]
@@ -91,7 +91,7 @@ anchor_left = 0.5
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.025, 0.048, 0.058, 0.44)
+color = Color(0.078431, 0.152941, 0.286275, 0.44)
 
 [node name="LeftBorder" type="Panel" parent="."]
 layout_mode = 1
@@ -144,7 +144,7 @@ anchor_bottom = 0.75
 offset_left = -1.0
 offset_right = 1.0
 mouse_filter = 2
-color = Color(0.93, 0.84, 0.61, 0.45)
+color = Color(0.576471, 0.635294, 0.721569, 0.45)
 
 [node name="BackButton" type="Button" parent="."]
 layout_mode = 1
@@ -163,7 +163,7 @@ offset_top = 32.0
 offset_right = 300.0
 offset_bottom = 68.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.9, 0.69, 1)
+theme_override_colors/font_color = Color(0.952941, 0.941176, 0.909804, 1)
 horizontal_alignment = 1
 text = "左右键或小键盘 4 / 6 切换，Enter 确认"
 
@@ -174,7 +174,7 @@ offset_top = 514.0
 offset_right = 580.0
 offset_bottom = 565.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.88, 0.61, 1)
+theme_override_colors/font_color = Color(0.952941, 0.941176, 0.909804, 1)
 theme_override_font_sizes/font_size = 35
 text = "生物潜入"
 
@@ -185,6 +185,7 @@ offset_top = 565.0
 offset_right = 602.0
 offset_bottom = 622.0
 mouse_filter = 2
+theme_override_colors/font_color = Color(0.952941, 0.941176, 0.909804, 1)
 theme_override_font_sizes/font_size = 17
 autowrap_mode = 3
 text = "亲自带领小队穿过农场，躲避追光，寻找潜入路线。"
@@ -205,8 +206,8 @@ offset_left = -224.0
 offset_top = -72.0
 offset_right = -48.0
 offset_bottom = -18.0
-theme_override_colors/font_color = Color(0.13, 0.14, 0.17, 1)
-theme_override_colors/font_hover_color = Color(0.13, 0.14, 0.17, 1)
+theme_override_colors/font_color = Color(0.078431, 0.152941, 0.286275, 1)
+theme_override_colors/font_hover_color = Color(0.078431, 0.152941, 0.286275, 1)
 theme_override_styles/normal = SubResource("ButtonNormal")
 theme_override_styles/hover = SubResource("ButtonHover")
 theme_override_font_sizes/font_size = 19
@@ -221,7 +222,7 @@ offset_top = 514.0
 offset_right = -48.0
 offset_bottom = 565.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.76, 0.89, 0.83, 1)
+theme_override_colors/font_color = Color(0.952941, 0.941176, 0.909804, 1)
 theme_override_font_sizes/font_size = 35
 text = "灯塔守场"
 
@@ -234,6 +235,7 @@ offset_top = 565.0
 offset_right = -40.0
 offset_bottom = 622.0
 mouse_filter = 2
+theme_override_colors/font_color = Color(0.952941, 0.941176, 0.909804, 1)
 theme_override_font_sizes/font_size = 17
 autowrap_mode = 3
 text = "移动探照光圈，追上并照住试图逃往农田的生物。"
@@ -255,8 +257,8 @@ offset_left = -224.0
 offset_top = -72.0
 offset_right = -48.0
 offset_bottom = -18.0
-theme_override_colors/font_color = Color(0.13, 0.14, 0.17, 1)
-theme_override_colors/font_hover_color = Color(0.13, 0.14, 0.17, 1)
+theme_override_colors/font_color = Color(0.078431, 0.152941, 0.286275, 1)
+theme_override_colors/font_hover_color = Color(0.078431, 0.152941, 0.286275, 1)
 theme_override_styles/normal = SubResource("ButtonNormal")
 theme_override_styles/hover = SubResource("ButtonHover")
 theme_override_font_sizes/font_size = 19

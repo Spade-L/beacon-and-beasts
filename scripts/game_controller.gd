@@ -64,6 +64,11 @@ var elapsed := 0.0
 var time_left := 75.0
 var score := 0
 var coins := 120
+var _round_coins := 0
+var _round_captures := 0
+var _escape_time := -1.0
+var _round_result := ""
+var _round_reward := 0
 var combo := 0.0
 var exposure := 0.0
 var stamina := 1.0
@@ -106,7 +111,7 @@ var _solo_chapter := 0
 @onready var map_camera: Camera3D = $World/MapCamera
 @onready var menu_chase: MenuChaseScript = $MenuChase
 @onready var faction_page: FactionPageScript = $HUD/Pages/FactionPage
-@onready var settings_page: Control = $HUD/Pages/SettingsPage
+@onready var settings_page: Control = $HUD/SettingsPage
 @onready var music_player: AudioStreamPlayer = $MusicPlayer
 @onready var _background_music: AudioStreamWAV = music_player.stream
 @onready var _main_music_gap: Timer = $MainMusicGap
@@ -150,17 +155,23 @@ var _last_opening_variants: Dictionary[int, int] = {}
 @onready var result_label: Label = $HUD/GameHUD/ResultLabel
 @onready var hint_label: Label = $HUD/GameHUD/HintLabel
 @onready var pause_button: Button = $HUD/GameHUD/PauseButton
+@onready var modal_backdrop: Control = $HUD/ModalBackdrop
+@onready var pause_menu: PanelContainer = $HUD/PauseMenu
+@onready var resume_button: Button = $HUD/PauseMenu/Actions/Resume
+@onready var round_results: Control = $HUD/RoundResults
+@onready var results_settings_button: Button = round_results.get_node("%Settings")
+@onready var settings_back_button: Button = $HUD/SettingsPage/Panel/BackButton
 @onready var finish_button: Button = $HUD/GameHUD/FinishButton
 @onready var ability_label: Label = $HUD/GameHUD/AbilityLabel
 @onready var ability_panel: Panel = $HUD/GameHUD/AbilityPanel
-@onready var music_slider: HSlider = $HUD/Pages/SettingsPage/Panel/MusicSlider
-@onready var sfx_slider: HSlider = $HUD/Pages/SettingsPage/Panel/SfxSlider
-@onready var window_option: OptionButton = $HUD/Pages/SettingsPage/Panel/WindowOption
-@onready var camera_option: OptionButton = $HUD/Pages/SettingsPage/Panel/CameraOption
-@onready var language_option: OptionButton = $HUD/Pages/SettingsPage/Panel/LanguageOption
+@onready var music_slider: HSlider = $HUD/SettingsPage/Panel/MusicSlider
+@onready var sfx_slider: HSlider = $HUD/SettingsPage/Panel/SfxSlider
+@onready var window_option: OptionButton = $HUD/SettingsPage/Panel/WindowOption
+@onready var camera_option: OptionButton = $HUD/SettingsPage/Panel/CameraOption
+@onready var language_option: OptionButton = $HUD/SettingsPage/Panel/LanguageOption
 @onready var _game_font: FontVariation = preload("res://font/game_font.tres")
-@onready var music_value: Label = $HUD/Pages/SettingsPage/Panel/MusicValue
-@onready var sfx_value: Label = $HUD/Pages/SettingsPage/Panel/SfxValue
+@onready var music_value: Label = $HUD/SettingsPage/Panel/MusicValue
+@onready var sfx_value: Label = $HUD/SettingsPage/Panel/SfxValue
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -215,9 +226,9 @@ func _advance_round(delta: float) -> void:
 		if online.in_round:
 			online.end_round(true, _capture_online_state())
 		elif role == "beacon":
-			_finish_round(false, tr("生物冲过了最后一片田埂"))
+			_finish_round(false, "生物冲过了最后一片田埂")
 		else:
-			_finish_round(true, tr("你在灯影里撑到了最后"))
+			_finish_round(true, "你在灯影里撑到了最后")
 
 func _connect_ui() -> void:
 	$HUD/Pages/MainMenuPage/StartButton.pressed.connect(_on_main_start_pressed)
@@ -227,7 +238,7 @@ func _connect_ui() -> void:
 	$HUD/Pages/MainMenuPage/ExitButton.pressed.connect(_on_exit_pressed)
 	faction_page.faction_chosen.connect(_on_faction_chosen)
 	faction_page.back_requested.connect(_on_faction_back_pressed)
-	$HUD/Pages/SettingsPage/Panel/BackButton.pressed.connect(_on_settings_back_pressed)
+	settings_back_button.pressed.connect(_on_settings_back_pressed)
 	music_slider.value_changed.connect(_on_music_volume_changed)
 	sfx_slider.value_changed.connect(_on_sfx_volume_changed)
 	_update_volume_labels()
@@ -259,8 +270,16 @@ func _connect_ui() -> void:
 	beacon_effect_button.pressed.connect(_on_special_effect_pressed.bind(BEACON_EFFECT))
 	$HUD/Pages/LevelPage/Footer/BackButton.pressed.connect(_on_level_back_pressed)
 	level_start_button.pressed.connect(_on_start_pressed)
-	$HUD/GameHUD/PauseButton.pressed.connect(_on_pause_pressed)
-	$HUD/GameHUD/FinishButton.pressed.connect(_on_finish_pressed)
+	pause_button.pressed.connect(_on_pause_pressed)
+	resume_button.pressed.connect(_on_pause_pressed)
+	$HUD/PauseMenu/Actions/Settings.pressed.connect(_on_settings_pressed)
+	$HUD/PauseMenu/Actions/MainMenu.pressed.connect(_on_abandon_round_pressed)
+	$HUD/PauseMenu/Actions/Exit.pressed.connect(func() -> void: get_tree().quit())
+	finish_button.pressed.connect(_on_finish_pressed)
+	results_settings_button.pressed.connect(_on_settings_pressed)
+	round_results.get_node("%ChooseFaction").pressed.connect(_leave_round_results.bind("faction"))
+	round_results.get_node("%ChooseCharacter").pressed.connect(_on_results_character_pressed)
+	round_results.get_node("%MainMenu").pressed.connect(_leave_round_results.bind("main"))
 	room.host_button.pressed.connect(_host_online_room)
 	room.join_button.pressed.connect(_join_online_room)
 	room.address.text_submitted.connect(func(_address: String) -> void: _join_online_room())
@@ -402,10 +421,18 @@ func _apply_language() -> void:
 	leave_online_dialog.title = tr("离开联机")
 	leave_online_dialog.ok_button_text = tr("离开")
 	leave_online_dialog.cancel_button_text = tr("取消")
-	var title: Label = main_menu_panel.get_node("Title")
-	title.add_theme_font_size_override("font_size", 85 if locale in ["en", "ja"] else 125)
+	var title_font: Font = [CHINESE_FONT, TRADITIONAL_CHINESE_FONT, LATIN_FONT, JAPANESE_FONT][_language]
+	var title_size := 78 if locale in ["en", "ja"] else 125
+	var title_lines := tr("灯照\n到了！").split("\n", false, 1)
+	for index in range(title_lines.size()):
+		var line: Label = main_menu_panel.get_node("Title").get_child(index)
+		line.add_theme_font_override("font", title_font)
+		line.add_theme_font_size_override("font_size", title_size)
+		line.text = title_lines[index]
 	timeline.queue_redraw()
 	time_of_day_timeline.queue_redraw()
+	if round_finished and not _round_result.is_empty():
+		_update_round_results()
 
 func _on_main_start_pressed() -> void:
 	_set_screen("mode")
@@ -419,10 +446,31 @@ func _on_mode_chosen(mode: String) -> void:
 		_set_screen("online")
 
 func _on_settings_pressed() -> void:
-	_set_screen("settings")
+	if paused:
+		pause_menu.hide()
+		settings_back_button.text = "返回暂停菜单"
+	elif round_results.visible:
+		round_results.hide()
+		modal_backdrop.show()
+		settings_back_button.text = "返回结算"
+	else:
+		_set_screen("settings")
+		return
+	settings_page.show()
+	settings_back_button.grab_focus()
 
 func _on_settings_back_pressed() -> void:
-	_set_screen("main")
+	if paused:
+		settings_page.hide()
+		pause_menu.show()
+		resume_button.grab_focus()
+	elif screen == "game" and round_finished:
+		settings_page.hide()
+		modal_backdrop.hide()
+		round_results.show()
+		results_settings_button.grab_focus()
+	else:
+		_set_screen("main")
 
 func _on_exit_pressed() -> void:
 	$HUD/Pages/MainMenuPage/ExitButton.disabled = true
@@ -489,13 +537,16 @@ func _set_screen(next_screen: String) -> void:
 	faction_page.visible = screen == "faction"
 	faction_page.set_preview_active(screen == "faction")
 	settings_page.visible = screen == "settings"
+	round_results.hide()
+	modal_backdrop.visible = screen == "settings"
+	settings_back_button.text = "返回主菜单"
 	room.visible = screen == "online"
 	character_panel.visible = screen == "character"
 	beacon_appearance.visible = screen == "beacon_appearance"
 	beacon_appearance.set_active(screen == "beacon_appearance")
 	level_panel.visible = screen == "level"
 	game_hud.visible = screen == "game"
-	menu_chase.set_active(screen == "main")
+	menu_chase.set_active(screen in ["main", "settings"])
 	world.visible = screen == "level" or screen == "game"
 	beacon.light_rig.visible = screen == "game" or (screen == "level" and role == "beacon")
 	for animal in creatures:
@@ -517,8 +568,9 @@ func _set_screen(next_screen: String) -> void:
 		room.refresh(online)
 	_sync_effect_visuals()
 	if screen != "game":
+		if paused:
+			_set_solo_paused(false)
 		running = false
-		paused = false
 		_stop_round_audio()
 	_sync_mouse_mode()
 	_update_hud()
@@ -531,7 +583,7 @@ func _sync_mouse_mode() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func _update_camera(delta: float) -> void:
-	if screen != "game":
+	if screen != "game" or paused:
 		return
 	var focus_creature := creatures[maxi(0, _online_slot - 1)] if online.in_round else creatures[0]
 	role_camera.update_role_view(
@@ -554,6 +606,12 @@ func _reset_round() -> void:
 	elapsed = 0.0
 	time_left = 75.0
 	score = 0
+	_round_coins = 0
+	_round_captures = 0
+	_escape_time = -1.0
+	_round_result = ""
+	_round_reward = 0
+	hint_label.show()
 	combo = 0.0
 	exposure = 0.0
 	stamina = 1.0
@@ -699,7 +757,8 @@ func _update_round(delta: float) -> void:
 				_set_online_message("%s 被抓到，已回出生点。", _species_for_creature(index))
 			elif role == "beacon":
 				score += 35
-				_award_coins(3)
+				_round_captures += 1
+				_round_coins += 3
 				result_label.text = tr("%s 被抓到，回出生点了！ +35 分 +3 金币") % tr(LevelData.SPECIES[_species_for_creature(index)]["name"])
 			elif index == 0:
 				score = maxi(0, score - 25)
@@ -713,6 +772,7 @@ func _update_round(delta: float) -> void:
 			if online_round:
 				_set_online_message("%s 抵达农田！", _species_for_creature(index))
 			elif role == "creature" and index == 0:
+				_escape_time = elapsed
 				score += 120 + int(time_left)
 				result_label.text = tr("%s 成功抵达农田！") % tr(LevelData.SPECIES[_species_for_creature(index)]["name"])
 
@@ -720,7 +780,7 @@ func _update_round(delta: float) -> void:
 		if online_round:
 			online.end_round(false, _capture_online_state())
 		else:
-			_finish_round(role == "creature", tr("四只动物都潜入成功") if role == "creature" else tr("四只动物都进入了农田"))
+			_finish_round(role == "creature", "四只动物都潜入成功" if role == "creature" else "四只动物都进入了农田")
 
 func _is_creature_controlled(index: int) -> bool:
 	return online.slots[index + 1] != 0 if online.in_round else role == "creature" and index == 0
@@ -818,7 +878,7 @@ func _preview_chapter(index: int) -> void:
 
 func _update_hud() -> void:
 	score_label.text = tr("得分  %d") % score
-	coins_label.text = tr("金币  %d") % coins
+	coins_label.text = tr("金币  %d") % (coins + _round_coins)
 	timer_label.text = tr("时间  %02d") % int(ceil(time_left))
 	map_balance_label.text = tr("%d 金币") % coins
 	var level: Dictionary = LEVELS[current_level]
@@ -851,11 +911,9 @@ func _update_hud() -> void:
 			hint_label.text += tr("  当前章节有积热，停下可以恢复体力。")
 	var camera_instruction := tr("拖动鼠标以转动") if camera_input_mode == 0 else tr("按住左键拖动视角")
 	hint_label.text += tr(" %s视角。Esc 暂停。") % camera_instruction
-	pause_button.visible = screen == "game" and not round_finished
-	pause_button.position.x = 1046.0
-	pause_button.text = tr("继续") if paused else tr("暂停")
-	finish_button.visible = screen == "game" and round_finished
-	finish_button.text = tr("返回关卡选择")
+	hint_label.text += tr(" 按 Enter 收起提示。")
+	pause_button.visible = screen == "game" and not round_finished and not paused
+	finish_button.hide()
 	ability_panel.visible = ability_label.visible
 
 func _finish_round(success: bool, message: String) -> void:
@@ -863,18 +921,45 @@ func _finish_round(success: bool, message: String) -> void:
 		return
 	running = false
 	_stop_round_audio()
-	paused = false
 	_sync_mouse_mode()
 	round_finished = true
 	if stealth_remaining > 0.0:
 		_stop_creature_stealth()
+	_round_result = message
+	_round_reward = _round_coins
 	if success:
-		var reward := 20 + int(score / 8.0)
-		_award_coins(reward)
-		result_label.text = tr("%s  +%d 金币") % [message, reward]
-	else:
-		result_label.text = message
+		_round_reward += 20 + int(score / 8.0)
+	_round_coins = 0
+	if _round_reward > 0:
+		_award_coins(_round_reward)
+	result_label.text = ""
+	hint_label.hide()
 	_update_hud()
+	_update_round_results()
+	round_results.show()
+
+func _update_round_results() -> void:
+	var creature_side := role == "creature"
+	round_results.get_node("%Outcome").text = tr(_round_result)
+	round_results.get_node("%FactionValue").text = tr("生物方") if creature_side else tr("灯塔方")
+	round_results.get_node("%CharacterValue").text = tr(LevelData.SPECIES[creature_kind]["name"]) if creature_side else tr("灯塔")
+	round_results.get_node("%PerformanceLabel").text = "逃脱时间" if creature_side else "抓捕次数"
+	if creature_side:
+		round_results.get_node("%PerformanceValue").text = tr("%.1f 秒") % _escape_time if _escape_time >= 0.0 else tr("未逃脱")
+	else:
+		round_results.get_node("%PerformanceValue").text = str(_round_captures)
+	round_results.get_node("%EarnedValue").text = "+%d" % _round_reward
+	round_results.get_node("%BalanceValue").text = "%d + %d = %d" % [coins - _round_reward, _round_reward, coins]
+
+func _on_results_character_pressed() -> void:
+	_selected_species = creature_kind
+	_leave_round_results("character" if role == "creature" else "beacon_appearance")
+
+func _leave_round_results(destination: String) -> void:
+	if destination == "faction":
+		faction_page.set_selected(role)
+	_set_screen(destination)
+	_reset_round()
 
 func _on_start_pressed() -> void:
 	if screen != "level" or _map_roulette != null:
@@ -912,28 +997,32 @@ func _on_level_back_pressed() -> void:
 	_set_screen("character" if role == "creature" else "beacon_appearance")
 
 func _on_finish_pressed() -> void:
-	if online.in_round:
-		if online.is_host() and round_finished:
-			online.return_to_room()
-		return
-	_reset_round()
-	_set_screen("level")
+	if online.in_round and online.is_host() and round_finished:
+		online.return_to_room()
 
 func _on_pause_pressed() -> void:
-	if online.in_round:
-		leave_online_dialog.dialog_text = tr("离开会关闭房间并结束本局。") if online.is_host() else tr("离开后，你的位置将由 AI 接管。")
-		leave_online_dialog.popup_centered()
-		return
-	if screen != "game" or round_finished:
-		return
-	paused = not paused
+	if screen == "game" and not online.in_round and not round_finished:
+		_set_solo_paused(not paused)
+
+func _set_solo_paused(value: bool) -> void:
+	paused = value
 	running = not paused
-	world.set_round_ambience(running)
-	for animal in creatures:
-		animal.round_sound.stream_paused = paused
+	get_tree().paused = paused
+	modal_backdrop.visible = paused or screen == "settings"
+	pause_menu.visible = paused
+	if paused:
+		resume_button.grab_focus()
 	_sync_mouse_mode()
-	result_label.text = tr("已暂停") if paused else tr("继续巡守")
 	_update_hud()
+
+func _on_abandon_round_pressed() -> void:
+	if paused:
+		_set_screen("main")
+		_reset_round()
+
+func _confirm_leave_online_round() -> void:
+	leave_online_dialog.dialog_text = tr("离开会关闭房间并结束本局。") if online.is_host() else tr("离开后，你的位置将由 AI 接管。")
+	leave_online_dialog.popup_centered()
 
 func _on_species_selected(species_index: int) -> void:
 	_selected_species = species_index
@@ -1283,8 +1372,23 @@ func _input(event: InputEvent) -> void:
 		match screen:
 			"game":
 				match event.keycode:
-					KEY_ESCAPE: _on_pause_pressed()
-					KEY_SPACE: _activate_creature_stealth()
+					KEY_ESCAPE:
+						if online.in_round:
+							_confirm_leave_online_round()
+						elif settings_page.visible:
+							if _settings_popup_visible():
+								return
+							_on_settings_back_pressed()
+						else:
+							_on_pause_pressed()
+					KEY_SPACE:
+						if paused:
+							return
+						_activate_creature_stealth()
+					KEY_ENTER, KEY_KP_ENTER:
+						if not running or leave_online_dialog.visible or not hint_label.visible:
+							return
+						hint_label.hide()
 					_: return
 			"faction":
 				match event.keycode:
@@ -1294,7 +1398,7 @@ func _input(event: InputEvent) -> void:
 					KEY_ESCAPE: _on_faction_back_pressed()
 					_: return
 			"settings":
-				if event.keycode != KEY_ESCAPE or window_option.get_popup().visible or camera_option.get_popup().visible or language_option.get_popup().visible:
+				if event.keycode != KEY_ESCAPE or _settings_popup_visible():
 					return
 				_on_settings_back_pressed()
 			"online":
@@ -1303,6 +1407,9 @@ func _input(event: InputEvent) -> void:
 				_leave_online_room()
 			_: return
 		get_viewport().set_input_as_handled()
+
+func _settings_popup_visible() -> bool:
+	return window_option.get_popup().visible or camera_option.get_popup().visible or language_option.get_popup().visible
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
@@ -1491,10 +1598,9 @@ func _update_online_hud() -> void:
 	var objective := tr("移动光圈，守住农田") if _online_slot == 0 else tr("避开光圈，和队友一起抵达农田")
 	var camera_instruction := tr("拖动鼠标以转动") if camera_input_mode == 0 else tr("按住左键拖动视角")
 	hint_label.text = tr("WASD 或方向键%s。%s视角。Esc 离开联机。") % [objective, camera_instruction]
+	hint_label.text += tr(" 按 Enter 收起提示。")
 	ability_label.hide()
 	ability_panel.hide()
-	pause_button.visible = true
-	pause_button.position.x = 1022.0
-	pause_button.text = tr("离开联机")
+	pause_button.hide()
 	finish_button.visible = round_finished and online.is_host()
 	finish_button.text = tr("返回房间")

@@ -6,7 +6,7 @@
 
 [sub_resource type="Gradient" id="StageGradient"]
 offsets = PackedFloat32Array(0, 1)
-colors = PackedColorArray(0.96, 0.9, 0.74, 1, 0.71, 0.76, 0.6, 1)
+colors = PackedColorArray(0.952941, 0.941176, 0.909804, 1, 0.576471, 0.635294, 0.721569, 1)
 
 [sub_resource type="GradientTexture2D" id="StageBackdrop"]
 gradient = SubResource("StageGradient")
@@ -16,7 +16,7 @@ fill_from = Vector2(0.3, 0.05)
 fill_to = Vector2(0.9, 1)
 
 [sub_resource type="StyleBoxFlat" id="Accent"]
-bg_color = Color(1, 0.79, 0.37, 1)
+bg_color = Color(0.956863, 0.584314, 0.423529, 1)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_left = 10
@@ -34,7 +34,7 @@ script = ExtResource("1")
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.068, 0.114, 0.148, 1)
+color = Color(0.952941, 0.941176, 0.909804, 1)
 
 [node name="Stage" type="Control" parent="."]
 anchor_left = 0.42
@@ -62,7 +62,7 @@ offset_top = 36.0
 offset_right = -44.0
 offset_bottom = 108.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.13, 0.18, 0.18, 1)
+theme_override_colors/font_color = Color(0.137255, 0.282353, 0.505882, 1)
 theme_override_font_sizes/font_size = 54
 horizontal_alignment = 1
 
@@ -73,7 +73,7 @@ offset_top = 113.0
 offset_right = -30.0
 offset_bottom = 148.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.23, 0.32, 0.26, 1)
+theme_override_colors/font_color = Color(0.137255, 0.282353, 0.505882, 1)
 theme_override_font_sizes/font_size = 19
 horizontal_alignment = 1
 
@@ -84,7 +84,7 @@ anchor_bottom = 1.0
 offset_top = -58.0
 offset_bottom = -27.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.13, 0.18, 0.18, 1)
+theme_override_colors/font_color = Color(0.137255, 0.282353, 0.505882, 1)
 theme_override_font_sizes/font_size = 18
 text = "拖拽旋转    ·    滚轮缩放"
 horizontal_alignment = 1
@@ -104,7 +104,7 @@ offset_left = -184.0
 offset_top = 68.0
 offset_right = -44.0
 offset_bottom = 104.0
-theme_override_colors/font_color = Color(1, 0.82, 0.43, 1)
+theme_override_colors/font_color = Color(0.572549, 0.247059, 0.129412, 1)
 theme_override_font_sizes/font_size = 21
 horizontal_alignment = 2
 
@@ -124,8 +124,8 @@ offset_left = 44.0
 offset_top = 518.0
 offset_right = -44.0
 offset_bottom = 566.0
-theme_override_colors/font_color = Color(0.13, 0.14, 0.17, 1)
-theme_override_colors/font_hover_color = Color(0.13, 0.14, 0.17, 1)
+theme_override_colors/font_color = Color(0.137255, 0.282353, 0.505882, 1)
+theme_override_colors/font_hover_color = Color(0.078431, 0.152941, 0.286275, 1)
 theme_override_styles/normal = SubResource("Accent")
 theme_override_styles/hover = SubResource("Accent")
 
@@ -162,8 +162,8 @@ tooltip_text = "编辑生物颜色"
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.97, 0.88, 1)
-theme_override_colors/font_outline_color = Color(0.06, 0.09, 0.12, 1)
+theme_override_colors/font_color = Color(0.952941, 0.941176, 0.909804, 1)
+theme_override_colors/font_outline_color = Color(0.078431, 0.152941, 0.286275, 1)
 theme_override_constants/outline_size = 7
 theme_override_font_sizes/font_size = 16
 text = "编辑生物颜色"
@@ -185,7 +185,7 @@ offset_top = 598.0
 offset_right = -44.0
 offset_bottom = 628.0
 theme_override_font_sizes/font_size = 13
-theme_override_colors/font_color = Color(1, 0.82, 0.43, 1)
+theme_override_colors/font_color = Color(0.572549, 0.247059, 0.129412, 1)
 
 [node name="Back" type="Button" parent="."]
 anchor_top = 1.0
@@ -205,8 +205,8 @@ offset_left = -243.0
 offset_top = -85.0
 offset_right = -44.0
 offset_bottom = -31.0
-theme_override_colors/font_color = Color(0.13, 0.14, 0.17, 1)
-theme_override_colors/font_hover_color = Color(0.13, 0.14, 0.17, 1)
+theme_override_colors/font_color = Color(0.137255, 0.282353, 0.505882, 1)
+theme_override_colors/font_hover_color = Color(0.078431, 0.152941, 0.286275, 1)
 theme_override_styles/normal = SubResource("Accent")
 theme_override_styles/hover = SubResource("Accent")
 text = "选择地图  →"

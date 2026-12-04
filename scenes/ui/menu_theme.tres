@@ -1,46 +1,60 @@
-[gd_resource type="Theme" load_steps=7 format=3]
+[gd_resource type="Theme" load_steps=13 format=3]
 
 [ext_resource type="Font" path="res://font/game_font.tres" id="font"]
 
 [sub_resource type="StyleBoxFlat" id="Normal"]
-bg_color = Color(0.12, 0.19, 0.23, 1)
+bg_color = Color(0.576471, 0.635294, 0.721569, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.37, 0.46, 0.47, 1)
+border_color = Color(0.576471, 0.635294, 0.721569, 1)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
-corner_radius_bottom_left = 10
 corner_radius_bottom_right = 10
-content_margin_left = 16.0
-content_margin_right = 16.0
+corner_radius_bottom_left = 10
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
 
 [sub_resource type="StyleBoxFlat" id="Hover"]
-bg_color = Color(0.23, 0.33, 0.35, 1)
+bg_color = Color(0.701961, 0.749020, 0.815686, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.7, 0.8, 0.72, 1)
+border_color = Color(0.137255, 0.282353, 0.505882, 1)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
-corner_radius_bottom_left = 10
 corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
 
 [sub_resource type="StyleBoxFlat" id="Pressed"]
-bg_color = Color(0.99, 0.81, 0.4, 1)
+bg_color = Color(0.956863, 0.584314, 0.423529, 1)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
-corner_radius_bottom_left = 10
 corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
 
 [sub_resource type="StyleBoxFlat" id="Disabled"]
-bg_color = Color(0.12, 0.16, 0.19, 1)
+bg_color = Color(0.898039, 0.909804, 0.921569, 1)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
-corner_radius_bottom_left = 10
 corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
 
 [sub_resource type="StyleBoxFlat" id="Focus"]
 draw_center = false
@@ -48,24 +62,135 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(1, 0.93, 0.71, 1)
+border_color = Color(0.956863, 0.584314, 0.423529, 1)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
-corner_radius_bottom_left = 10
 corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="Primary"]
+bg_color = Color(0.956863, 0.584314, 0.423529, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxFlat" id="PrimaryHover"]
+bg_color = Color(1.000000, 0.823529, 0.737255, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxFlat" id="Track"]
+bg_color = Color(0.827451, 0.858824, 0.898039, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="Fill"]
+bg_color = Color(0.576471, 0.635294, 0.721569, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="FillHover"]
+bg_color = Color(0.956863, 0.584314, 0.423529, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="InputField"]
+bg_color = Color(0.890196, 0.909804, 0.937255, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.576471, 0.635294, 0.721569, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+content_margin_left = 12.0
+content_margin_right = 12.0
 
 [resource]
 default_font = ExtResource("font")
 default_font_size = 20
-Button/colors/font_color = Color(0.97, 0.94, 0.86, 1)
-Button/colors/font_hover_color = Color(1, 0.97, 0.87, 1)
-Button/colors/font_pressed_color = Color(0.13, 0.14, 0.17, 1)
-Button/colors/font_hover_pressed_color = Color(0.13, 0.14, 0.17, 1)
-Button/colors/font_disabled_color = Color(0.55, 0.62, 0.61, 1)
+Label/colors/font_color = Color(0.137255, 0.282353, 0.505882, 1)
+PrimaryButton/base_type = &"Button"
+Button/colors/font_color = Color(0.078431, 0.152941, 0.286275, 1)
+Button/colors/font_hover_color = Color(0.078431, 0.152941, 0.286275, 1)
+Button/colors/font_pressed_color = Color(0.078431, 0.152941, 0.286275, 1)
+Button/colors/font_hover_pressed_color = Color(0.078431, 0.152941, 0.286275, 1)
+Button/colors/font_disabled_color = Color(0.576471, 0.635294, 0.721569, 1)
+Button/colors/font_focus_color = Color(0.078431, 0.152941, 0.286275, 1)
+Button/styles/normal = SubResource("Normal")
+Button/styles/hover = SubResource("Hover")
+Button/styles/pressed = SubResource("Pressed")
+Button/styles/hover_pressed = SubResource("Pressed")
 Button/styles/disabled = SubResource("Disabled")
 Button/styles/focus = SubResource("Focus")
-Button/styles/hover = SubResource("Hover")
-Button/styles/hover_pressed = SubResource("Pressed")
-Button/styles/normal = SubResource("Normal")
-Button/styles/pressed = SubResource("Pressed")
-Label/colors/font_color = Color(0.97, 0.94, 0.86, 1)
+OptionButton/colors/font_color = Color(0.078431, 0.152941, 0.286275, 1)
+OptionButton/colors/font_hover_color = Color(0.078431, 0.152941, 0.286275, 1)
+OptionButton/colors/font_pressed_color = Color(0.078431, 0.152941, 0.286275, 1)
+OptionButton/colors/font_hover_pressed_color = Color(0.078431, 0.152941, 0.286275, 1)
+OptionButton/colors/font_disabled_color = Color(0.576471, 0.635294, 0.721569, 1)
+OptionButton/colors/font_focus_color = Color(0.078431, 0.152941, 0.286275, 1)
+OptionButton/styles/normal = SubResource("Normal")
+OptionButton/styles/hover = SubResource("Hover")
+OptionButton/styles/pressed = SubResource("Pressed")
+OptionButton/styles/hover_pressed = SubResource("Pressed")
+OptionButton/styles/disabled = SubResource("Disabled")
+OptionButton/styles/focus = SubResource("Focus")
+PrimaryButton/colors/font_color = Color(0.078431, 0.152941, 0.286275, 1)
+PrimaryButton/colors/font_hover_color = Color(0.078431, 0.152941, 0.286275, 1)
+PrimaryButton/colors/font_pressed_color = Color(0.078431, 0.152941, 0.286275, 1)
+PrimaryButton/colors/font_hover_pressed_color = Color(0.078431, 0.152941, 0.286275, 1)
+PrimaryButton/colors/font_disabled_color = Color(0.576471, 0.635294, 0.721569, 1)
+PrimaryButton/colors/font_focus_color = Color(0.078431, 0.152941, 0.286275, 1)
+PrimaryButton/styles/normal = SubResource("Primary")
+PrimaryButton/styles/hover = SubResource("PrimaryHover")
+PrimaryButton/styles/pressed = SubResource("Pressed")
+PrimaryButton/styles/hover_pressed = SubResource("Pressed")
+PrimaryButton/styles/disabled = SubResource("Disabled")
+PrimaryButton/styles/focus = SubResource("Focus")
+HSlider/styles/slider = SubResource("Track")
+HSlider/styles/grabber_area = SubResource("Fill")
+HSlider/styles/grabber_area_highlight = SubResource("FillHover")
+LineEdit/colors/font_color = Color(0.137255, 0.282353, 0.505882, 1)
+LineEdit/colors/font_placeholder_color = Color(0.301961, 0.392157, 0.521569, 1)
+LineEdit/colors/caret_color = Color(0.956863, 0.584314, 0.423529, 1)
+LineEdit/colors/selection_color = Color(0.827451, 0.858824, 0.898039, 1)
+LineEdit/styles/normal = SubResource("InputField")
+LineEdit/styles/read_only = SubResource("InputField")
+LineEdit/styles/focus = SubResource("Focus")
+PopupMenu/colors/font_color = Color(0.137255, 0.282353, 0.505882, 1)
+PopupMenu/colors/font_hover_color = Color(0.078431, 0.152941, 0.286275, 1)
+PopupMenu/colors/font_disabled_color = Color(0.576471, 0.635294, 0.721569, 1)
+PopupMenu/styles/panel = SubResource("InputField")
+PopupMenu/styles/hover = SubResource("Hover")
+LineEdit/colors/font_selected_color = Color(0.078431, 0.152941, 0.286275, 1)

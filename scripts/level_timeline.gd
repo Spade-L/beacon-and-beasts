@@ -77,10 +77,10 @@ func _draw() -> void:
 		if index == chapter:
 			var radius := 12.0 if has_focus() else 10.0
 			var diamond := PackedVector2Array([point + Vector2.UP * radius, point + Vector2.RIGHT * radius, point + Vector2.DOWN * radius, point + Vector2.LEFT * radius])
-			draw_colored_polygon(diamond, Color("#ffe49a"))
+			draw_colored_polygon(diamond, Color("#f4956c"))
 		else:
-			draw_circle(point, 4.0, Color("#182c34"), true, -1.0, true)
-		var color := Color("#ffe49a") if index == chapter else Color("#cbdbd3")
+			draw_circle(point, 4.0, Color("#234881"), true, -1.0, true)
+		var color := Color("#923f21") if index == chapter else Color("#234881")
 		@warning_ignore("integer_division")
 		var quarter_index := index / QUARTER_PARTS.size()
 		var label := "%s·%s" % [tr(QUARTERS[quarter_index]), tr(QUARTER_PARTS[index % QUARTER_PARTS.size()])]

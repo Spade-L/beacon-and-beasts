@@ -334,10 +334,10 @@ func set_time_of_day(period: int) -> void:
 	var ground: Color = level["ground"]
 	var environment := world_environment.environment
 	var ground_material := farm_ground.material_override as StandardMaterial3D
+	soft_sun.light_color = LevelData.DAY_LIGHT_COLORS[time_of_day]
 	match time_of_day:
 		LevelData.DayPeriod.DAY:
 			soft_sun.rotation_degrees = Vector3(-52.0, -28.0, 0.0)
-			soft_sun.light_color = Color("#ffe1af")
 			soft_sun.light_energy = 1.15
 			environment.background_color = sky.lerp(Color("#86bfcf"), 0.70)
 			environment.ambient_light_color = Color(0.6, 0.68, 0.78)
@@ -345,7 +345,6 @@ func set_time_of_day(period: int) -> void:
 			ground_material.albedo_color = ground
 		LevelData.DayPeriod.DUSK:
 			soft_sun.rotation_degrees = Vector3(-17.0, 34.0, 0.0)
-			soft_sun.light_color = Color("#ff9569")
 			soft_sun.light_energy = 0.70
 			environment.background_color = sky.lerp(Color("#ba706a"), 0.64)
 			environment.ambient_light_color = Color("#c68a82")
@@ -353,7 +352,6 @@ func set_time_of_day(period: int) -> void:
 			ground_material.albedo_color = ground.darkened(0.14)
 		LevelData.DayPeriod.NIGHT:
 			soft_sun.rotation_degrees = Vector3(-13.0, -142.0, 0.0)
-			soft_sun.light_color = Color("#98b5ef")
 			soft_sun.light_energy = 0.37
 			environment.background_color = Color("#111a34").lerp(sky, 0.16)
 			environment.ambient_light_color = Color("#7d93bc")

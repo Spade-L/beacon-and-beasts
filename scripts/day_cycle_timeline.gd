@@ -4,7 +4,7 @@ signal period_selected(period: int)
 signal selection_interacted
 
 const PERIOD_NAMES := LevelData.DAY_PERIOD_NAMES
-const PERIOD_COLORS: Array[Color] = [Color("#f7d978"), Color("#e99a72"), Color("#a9b9ef")]
+const PERIOD_COLORS := LevelData.DAY_LIGHT_COLORS
 const TRACK_TOP := 22.0
 const TRACK_BOTTOM_MARGIN := 22.0
 
@@ -61,14 +61,24 @@ func _draw() -> void:
 	var x := 24.0
 	var first := _marker_y(0)
 	var last := _marker_y(PERIOD_NAMES.size() - 1)
-	draw_line(Vector2(x, first), Vector2(x, last), Color("#547078"), 4.0, true)
+	draw_line(Vector2(x, first), Vector2(x, last), Color("#93a2b8"), 8.0, true)
+	for index in range(PERIOD_COLORS.size() - 1):
+		var top := _marker_y(index)
+		var bottom := _marker_y(index + 1)
+		var points := PackedVector2Array([
+			Vector2(x - 2.5, top), Vector2(x + 2.5, top),
+			Vector2(x + 2.5, bottom), Vector2(x - 2.5, bottom),
+		])
+		var from := PERIOD_COLORS[index]
+		var to := PERIOD_COLORS[index + 1]
+		draw_polygon(points, PackedColorArray([from, from, to, to]))
 	for index in range(PERIOD_NAMES.size()):
 		var point := Vector2(x, _marker_y(index))
 		var selected := index == period
 		var color := PERIOD_COLORS[index]
-		draw_circle(point, 11.0 if selected else 7.0, color if selected else Color("#223941"), true, -1.0, true)
-		draw_arc(point, 11.0 if selected else 7.0, 0.0, TAU, 32, color, 2.0, true)
+		draw_circle(point, 11.0 if selected else 7.0, color, true, -1.0, true)
+		draw_arc(point, 11.0 if selected else 7.0, 0.0, TAU, 32, Color("#234881") if selected else Color("#627a9a"), 2.0, true)
 		if selected and has_focus():
-			draw_arc(point, 15.0, 0.0, TAU, 32, Color("#f7eee0"), 1.0, true)
+			draw_arc(point, 15.0, 0.0, TAU, 32, Color("#234881"), 1.0, true)
 		var label := tr(PERIOD_NAMES[index])
-		draw_string(font, Vector2(46.0, point.y + 6.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 18, color if selected else Color("#d3ddd4"))
+		draw_string(font, Vector2(46.0, point.y + 6.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 18, Color("#923f21") if selected else Color("#234881"))

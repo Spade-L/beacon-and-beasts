@@ -13,5 +13,5 @@ void fragment() {
 	vec3 base = COLOR.rgb;
 	float luminance = dot(base, vec3(0.2126, 0.7152, 0.0722));
 	vec3 dimmed = mix(base, vec3(luminance), shade * 0.65);
-	COLOR = vec4(mix(dimmed, vec3(0.025, 0.045, 0.06), shade), COLOR.a * coverage);
+	COLOR = vec4(mix(dimmed, vec3(0.0784, 0.1529, 0.2863), shade), COLOR.a * coverage);
 }

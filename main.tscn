@@ -11,9 +11,11 @@
 [ext_resource type="AudioStream" path="res://sound/qvantor__cartoon-wobble-jelly.wav" id="9"]
 
 [node name="BeaconAndBeasts" type="Node3D"]
+process_mode = 3
 script = ExtResource("1")
 
 [node name="World" parent="." instance=ExtResource("2")]
+process_mode = 1
 
 [node name="OnlineSession" type="Node" parent="."]
 script = ExtResource("8")
@@ -41,6 +43,7 @@ volume_db = -8.0
 bus = &"SFX"
 
 [node name="EventSoundPlayer" type="AudioStreamPlayer" parent="."]
+process_mode = 1
 volume_db = -8.0
 max_polyphony = 2
 bus = &"SFX"

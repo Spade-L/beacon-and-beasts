@@ -4,7 +4,7 @@
 [ext_resource type="Theme" path="res://scenes/ui/menu_theme.tres" id="2"]
 
 [sub_resource type="StyleBoxFlat" id="Panel"]
-bg_color = Color(0.10, 0.17, 0.21, 1)
+bg_color = Color(0.576471, 0.635294, 0.721569, 0.52)
 corner_radius_top_left = 16
 corner_radius_top_right = 16
 corner_radius_bottom_left = 16
@@ -25,7 +25,7 @@ script = ExtResource("1")
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.068, 0.114, 0.148, 1)
+color = Color(0.952941, 0.941176, 0.909804, 1)
 
 [node name="Content" type="VBoxContainer" parent="."]
 anchor_left = 0.5
@@ -63,7 +63,7 @@ text = "创建房间"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 theme_override_font_sizes/font_size = 17
-theme_override_colors/font_color = Color(1, 0.82, 0.43, 1)
+theme_override_colors/font_color = Color(0.572549, 0.247059, 0.129412, 1)
 autowrap_mode = 3
 
 [node name="RosterCard" type="PanelContainer" parent="Content"]
@@ -108,7 +108,7 @@ size_flags_horizontal = 3
 [node name="TimeHint" type="Label" parent="Content/TimeOptions"]
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 14
-theme_override_colors/font_color = Color(0.78, 0.84, 0.81, 1)
+theme_override_colors/font_color = Color(0.137255, 0.282353, 0.505882, 1)
 text = "房主设置"
 
 [node name="Actions" type="HBoxContainer" parent="Content"]
