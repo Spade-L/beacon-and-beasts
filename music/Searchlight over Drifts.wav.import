@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://m5rn1shpr2eh"
+path="res://.godot/imported/Searchlight over Drifts.wav-0c89851b0c9b33a186d5590eb6ba5fc1.sample"
+
+[deps]
+
+source_file="res://music/Searchlight over Drifts.wav"
+dest_files=["res://.godot/imported/Searchlight over Drifts.wav-0c89851b0c9b33a186d5590eb6ba5fc1.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

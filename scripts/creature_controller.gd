@@ -7,8 +7,14 @@ const CALLS := {
 	"chicken": preload("res://sound/jarredgibb__chicken-buck-2-96khz.wav"),
 	"goose": preload("res://sound/antique98__a-squeaking-goose.wav"),
 	"swallow": preload("res://sound/dobroide__20090531swallow00.wav"),
+	"eagle": preload("res://sound/soundmary__eagle-owl.mp3"),
+	"elk": preload("res://sound/gleith__moose_elk.mp3"),
+	"wild_goose": preload("res://sound/nettioutside__wild-geese-in-the-netherlands-2.wav"),
 }
-const MANTIS_HOP := preload("res://sound/727650__cjspellsfish__basic-retro-jump.wav")
+const MOVEMENT_SOUNDS := {
+	"mantis": preload("res://sound/727650__cjspellsfish__basic-retro-jump.wav"),
+	"otter": preload("res://sound/sophiehall3535__bare-feet-light.wav"),
+}
 
 @onready var visual: Node3D = $Visual
 @onready var round_sound: AudioStreamPlayer3D = $RoundSound
@@ -201,7 +207,7 @@ func set_kind(kind: int) -> void:
 	var species: Dictionary = LevelData.SPECIES[posmod(kind, LevelData.SPECIES.size())]
 	species_index = posmod(kind, LevelData.SPECIES.size())
 	var form: String = species["form"]
-	round_sound.stream = MANTIS_HOP if form == "mantis" else CALLS.get(form)
+	round_sound.stream = MOVEMENT_SOUNDS.get(form, CALLS.get(form))
 	species_label.text = species["name"]
 	species_scale = 0.6 * float(species["size"])
 	can_hide = bool(species["can_hide"])
@@ -259,11 +265,12 @@ func set_kind(kind: int) -> void:
 	beak_mesh.position = head.position + Vector3(0, -0.035, -0.39)
 	_pose.capture_rest(form)
 
-func animate_motion(delta: float, previous: Vector3) -> bool:
+func animate_motion(delta: float, previous: Vector3, round_elapsed := -1.0) -> void:
 	var distance := Vector2(global_position.x - previous.x, global_position.z - previous.z).length()
 	var hop_started := _pose.update(delta, distance)
 	leave_movement_dust(previous)
-	return hop_started
+	if round_elapsed >= 0.0:
+		_update_round_audio(round_elapsed, hop_started, distance > 0.0005)
 
 func animate_idle(delta: float) -> void:
 	_pose.update(delta)
@@ -273,15 +280,22 @@ func reset_round_audio() -> void:
 	round_sound.stream_paused = false
 	_next_call_at = 1.25 + spawn_index * 0.9
 
-func update_round_audio(elapsed: float, hop_started: bool) -> void:
+func _update_round_audio(elapsed: float, hop_started: bool, moving: bool) -> void:
 	if round_sound.stream == null:
 		return
-	if _pose.form == "mantis":
-		if hop_started:
-			round_sound.play()
-	elif elapsed >= _next_call_at:
-		round_sound.play()
-		_next_call_at = elapsed + maxf(6.0, round_sound.stream.get_length() + 3.0) + spawn_index * 0.85
+	match _pose.form:
+		"mantis":
+			if hop_started:
+				round_sound.play()
+		"otter":
+			if moving and not round_sound.playing:
+				round_sound.play()
+			elif not moving and round_sound.playing:
+				round_sound.stop()
+		_:
+			if elapsed >= _next_call_at:
+				round_sound.play()
+				_next_call_at = elapsed + maxf(6.0, round_sound.stream.get_length() + 3.0) + spawn_index * 0.85
 
 func set_stealthed(hidden: bool, show_to_player := false) -> void:
 	visual.visible = not hidden or show_to_player

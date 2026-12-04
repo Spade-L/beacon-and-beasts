@@ -28,14 +28,14 @@ window/stretch/mode="canvas_items"
 
 theme/custom="res://scenes/ui/menu_theme.tres"
 
+[internationalization]
+
+locale/translations=PackedStringArray("res://locale/messages.zh_CN.translation", "res://locale/messages.zh_TW.translation", "res://locale/messages.en.translation", "res://locale/messages.ja.translation")
+locale/fallback="zh_CN"
+
 [physics]
 
 common/enable_pause_aware_picking=true
-
-[internationalization]
-
-locale/fallback="zh_CN"
-locale/translations=PackedStringArray("res://locale/messages.zh_CN.translation", "res://locale/messages.zh_TW.translation", "res://locale/messages.en.translation", "res://locale/messages.ja.translation")
 
 [rendering]
 

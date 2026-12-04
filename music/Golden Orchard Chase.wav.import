@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://b0t3oxb5islx0"
+path="res://.godot/imported/Golden Orchard Chase.wav-fd2cffcc14de7b06415dea18a6f14430.sample"
+
+[deps]
+
+source_file="res://music/Golden Orchard Chase.wav"
+dest_files=["res://.godot/imported/Golden Orchard Chase.wav-fd2cffcc14de7b06415dea18a6f14430.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

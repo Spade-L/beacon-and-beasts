@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/ui/main_menu.tscn" id="main"]
 [ext_resource type="PackedScene" path="res://scenes/ui/character_page.tscn" id="character"]
@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/online_room.tscn" id="online_room"]
 [ext_resource type="PackedScene" path="res://scenes/ui/mode_select.tscn" id="mode"]
 
+[ext_resource type="Script" path="res://scripts/touch_controls.gd" id="touch_controls"]
 [ext_resource type="Theme" path="res://scenes/ui/menu_theme.tres" id="game_theme"]
 [ext_resource type="PackedScene" path="res://scenes/ui/round_results.tscn" id="round_results"]
 
@@ -247,6 +248,30 @@ offset_bottom = 59.0
 theme_override_font_sizes/font_size = 19
 text = "返回关卡选择"
 visible = false
+
+[node name="TouchControls" type="Control" parent="GameHUD"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("touch_controls")
+
+[node name="Stealth" type="Button" parent="GameHUD/TouchControls"]
+visible = false
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -151.0
+offset_top = -130.0
+offset_right = -28.0
+offset_bottom = -55.0
+focus_mode = 0
+mouse_filter = 2
+modulate = Color(1, 1, 1, 0.87)
+theme_type_variation = &"PrimaryButton"
+text = "隐匿"
 
 [node name="ModalBackdrop" type="Control" parent="."]
 visible = false

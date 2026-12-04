@@ -31,9 +31,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -350.0
-offset_top = -304.0
+offset_top = -332.0
 offset_right = 350.0
-offset_bottom = 304.0
+offset_bottom = 332.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("Panel")
@@ -119,19 +119,33 @@ popup/item_1/id = 1
 popup/item_2/text = "窗口"
 popup/item_2/id = 2
 
+[node name="ControlLabel" type="Label" parent="Panel"]
+offset_left = 38.0
+offset_top = 347.0
+offset_right = 310.0
+offset_bottom = 385.0
+theme_override_font_sizes/font_size = 21
+text = "操作模式"
+
+[node name="ControlOption" type="OptionButton" parent="Panel"]
+offset_left = 356.0
+offset_top = 341.0
+offset_right = 632.0
+offset_bottom = 389.0
+
 [node name="CameraLabel" type="Label" parent="Panel"]
 offset_left = 38.0
-offset_top = 351.0
+offset_top = 409.0
 offset_right = 310.0
-offset_bottom = 389.0
+offset_bottom = 447.0
 theme_override_font_sizes/font_size = 21
 text = "视角转动方式"
 
 [node name="CameraOption" type="OptionButton" parent="Panel"]
 offset_left = 356.0
-offset_top = 345.0
+offset_top = 403.0
 offset_right = 632.0
-offset_bottom = 393.0
+offset_bottom = 451.0
 item_count = 2
 selected = 1
 popup/item_0/text = "移动鼠标"
@@ -141,30 +155,30 @@ popup/item_1/id = 1
 
 [node name="LanguageLabel" type="Label" parent="Panel"]
 offset_left = 38.0
-offset_top = 420.0
+offset_top = 471.0
 offset_right = 310.0
-offset_bottom = 458.0
+offset_bottom = 509.0
 theme_override_font_sizes/font_size = 21
 text = "语言"
 
 [node name="LanguageOption" type="OptionButton" parent="Panel"]
 offset_left = 356.0
-offset_top = 414.0
+offset_top = 465.0
 offset_right = 632.0
-offset_bottom = 462.0
+offset_bottom = 513.0
 
 [node name="Hint" type="Label" parent="Panel"]
 offset_left = 42.0
-offset_top = 479.0
+offset_top = 531.0
 offset_right = 630.0
-offset_bottom = 513.0
+offset_bottom = 565.0
 theme_override_colors/font_color = Color(0.137255, 0.282353, 0.505882, 1)
 theme_override_font_sizes/font_size = 15
-text = "设置会自动保存。进入游戏后可依所选方式转动视角。"
+text = "操作模式会自动保存。"
 
 [node name="BackButton" type="Button" parent="Panel"]
 offset_left = 440.0
-offset_top = 528.0
+offset_top = 587.0
 offset_right = 632.0
-offset_bottom = 582.0
+offset_bottom = 641.0
 text = "返回主菜单"

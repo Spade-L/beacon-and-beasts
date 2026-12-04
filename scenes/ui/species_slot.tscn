@@ -1,11 +1,41 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/ui/creature_preview.tscn" id="1"]
+
+[sub_resource type="Shader" id="StatusCornerShader"]
+code = "shader_type canvas_item;
+render_mode unshaded;
+
+varying vec2 local_position;
+
+void vertex() {
+	local_position = VERTEX;
+}
+
+void fragment() {
+	vec2 uv_step = fwidth(UV);
+	float diagonal = UV.x + UV.y - 5.0 / 3.0;
+	float feather = length(uv_step) * 1.6;
+	float corner = smoothstep(-feather, feather, diagonal);
+
+	// Match the button's rounded bottom-right corner in canvas units.
+	vec2 to_edge = (1.0 - UV) * fwidth(local_position) / uv_step;
+	float radius = 10.0;
+	float curve = length(max(vec2(radius) - to_edge, vec2(0.0))) - radius;
+	float edge = 1.0 - smoothstep(-0.55, 0.55, curve);
+	float shade = smoothstep(2.0 / 3.0, 1.0, UV.y);
+	COLOR = vec4(mix(COLOR.rgb * 0.78, COLOR.rgb * 1.12, shade), COLOR.a * corner * edge);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="StatusCornerMaterial"]
+shader = SubResource("StatusCornerShader")
 
 [node name="SpeciesSlot" type="Button"]
 custom_minimum_size = Vector2(104, 112)
 size_flags_horizontal = 3
 toggle_mode = true
+theme_type_variation = &"SpeciesCard"
 
 [node name="Portrait" parent="." instance=ExtResource("1")]
 anchor_right = 1.0
@@ -17,29 +47,39 @@ offset_bottom = -28.0
 mouse_filter = 2
 interactive = false
 
+[node name="StatusCorner" type="ColorRect" parent="."]
+material = SubResource("StatusCornerMaterial")
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.078431, 0.152941, 0.286275, 1)
+
 [node name="Name" type="Label" parent="."]
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 9.0
-offset_top = -31.0
-offset_right = -42.0
-offset_bottom = -4.0
+offset_top = -44.0
+offset_right = -9.0
+offset_bottom = -17.0
 mouse_filter = 2
+theme_override_colors/font_color = Color(0.078431, 0.152941, 0.286275, 1)
 theme_override_font_sizes/font_size = 15
 vertical_alignment = 1
 text_overrun_behavior = 3
 
-[node name="Cost" type="Label" parent="."]
-anchor_left = 1.0
+[node name="Status" type="Label" parent="."]
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -41.0
-offset_top = -30.0
+offset_left = 9.0
+offset_top = -27.0
 offset_right = -8.0
-offset_bottom = -4.0
+offset_bottom = -5.0
 mouse_filter = 2
+theme_override_colors/font_color = Color(0.952941, 0.941176, 0.909804, 1)
+theme_override_colors/font_outline_color = Color(0.078431, 0.152941, 0.286275, 0.78)
+theme_override_constants/outline_size = 2
 theme_override_font_sizes/font_size = 14
 horizontal_alignment = 2
 vertical_alignment = 1

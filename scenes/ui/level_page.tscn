@@ -1,15 +1,8 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Theme" path="res://scenes/ui/menu_theme.tres" id="1"]
 [ext_resource type="Script" path="res://scripts/level_timeline.gd" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/ui/day_cycle_timeline.tscn" id="3"]
-
-[sub_resource type="StyleBoxFlat" id="Accent"]
-bg_color = Color(0.956863, 0.584314, 0.423529, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_left = 10
-corner_radius_bottom_right = 10
 
 [sub_resource type="StyleBoxFlat" id="Legend"]
 bg_color = Color(0.952941, 0.941176, 0.909804, 0.94)
@@ -167,6 +160,5 @@ offset_right = -42.0
 offset_bottom = 74.0
 theme_override_colors/font_color = Color(0.137255, 0.282353, 0.505882, 1)
 theme_override_colors/font_hover_color = Color(0.078431, 0.152941, 0.286275, 1)
-theme_override_styles/normal = SubResource("Accent")
-theme_override_styles/hover = SubResource("Accent")
+theme_type_variation = &"PrimaryButton"
 text = "开始本关  →"

@@ -1,5 +1,7 @@
 extends Node3D
 
+enum ControlMode { KEYBOARD, GAMEPAD, TOUCH }
+
 const LEVELS := LevelData.LEVELS
 const CREATURE_UNLOCK_PRICE := 50
 const EFFECT_UNLOCK_PRICE := 100
@@ -9,7 +11,7 @@ const BEACON_EFFECT := "beacon_slow"
 const CREATURE_EFFECT := "creature_stealth"
 const EFFECT_DESCRIPTIONS := {
 	BEACON_EFFECT: "持续照中约 1.25 秒，速度降至平时的 20%。离开光圈后逐渐恢复。",
-	CREATURE_EFFECT: "按空格隐匿 3 秒，仍可被灯光照中并累计曝光。冷却 90 秒。"
+	CREATURE_EFFECT: "隐匿持续 3 秒，每局只能使用一次。隐匿时仍可被灯光照中并累计曝光。"
 }
 const ROULETTE_SPEED := 1.5
 const ROULETTE_DURATION := 4.2 / ROULETTE_SPEED
@@ -20,12 +22,24 @@ const LANGUAGES := ["zh_CN", "zh_TW", "en", "ja"]
 const LANGUAGE_NAMES := ["简体中文", "繁體中文", "English", "日本語"]
 const WINDOW_NAMES := ["全屏", "窗口化全屏", "窗口"]
 const CAMERA_NAMES := ["移动鼠标", "按住左键拖动画面"]
+const CONTROL_NAMES := ["键盘", "手柄", "屏幕"]
+const STEALTH_READY_HINTS := ["隐匿就绪 · E", "隐匿就绪 · X", "隐匿就绪"]
+const STEALTH_ACTION_HINTS := [" 按 E 隐匿 3 秒，每局限用一次。", " 按 X 隐匿 3 秒，每局限用一次。", " 点按隐匿按钮可隐匿 3 秒，每局限用一次。"]
+const STICK_DEAD_ZONE := 0.19
+const GAMEPAD_LOOK_SPEED := 610.0
+const TouchControls := preload("res://scripts/touch_controls.gd")
 const LATIN_FONT := preload("res://font/Bevan-2.ttf")
 const CHINESE_FONT := preload("res://font/ZhanKuXiaoLOGOTi-2.otf")
 const JAPANESE_FONT := preload("res://font/和風ぽっぷ.ttf")
 const TRADITIONAL_CHINESE_FONT := preload("res://font/臺灣圓體-Regular.ttf")
 const MAIN_MUSIC := preload("res://music/JUMP.wav")
-const FACTION_MUSIC := preload("res://music/badoink__chicken-loop.wav")
+const SELECTION_MUSIC := preload("res://music/badoink__chicken-loop.wav")
+const QUARTER_MUSIC := [
+	[preload("res://music/竹梢探头.wav"), preload("res://music/竹梢探头2.wav")],
+	[preload("res://music/Haystack Dash.wav"), preload("res://music/Summer Farm Dash.wav")],
+	[preload("res://music/Golden Orchard Chase.wav"), preload("res://music/Sneak Through the Garden.wav")],
+	[preload("res://music/Searchlight over Drifts.wav"), preload("res://music/Searchlight over Drifts2.wav")],
+]
 const ROULETTE_CENTER_SOUND := preload("res://sound/hemplock__cute-bounce-jump.wav")
 const ROUND_START_SOUND := preload("res://sound/artninja__garyqs_laser_ray_zap_singleshot.wav")
 const GAME_FEEDBACK_SOUND := preload("res://audio/ui_select.wav")
@@ -94,12 +108,13 @@ var _owned_species := LevelData.PLAYABLE_SPECIES.duplicate()
 var _unlocked_effects: Array[String] = []
 var equipped_effect := ""
 var camera_input_mode := 1
+var control_mode: ControlMode = ControlMode.TOUCH if OS.has_feature("mobile") else ControlMode.KEYBOARD
 var _display_mode := 2
 var _language := 0
 var _online_message := ""
 var _online_message_species := -1
 var stealth_remaining := 0.0
-var stealth_cooldown_remaining := 0.0
+var stealth_used := false
 var _map_roulette: Tween
 var _roulette_chapter := -1
 var _roulette_order: Array[int] = []
@@ -151,6 +166,7 @@ var _last_opening_variants: Dictionary[int, int] = {}
 @onready var beacon_effect_button: Button = $HUD/Pages/LevelPage/Footer/EffectButton
 @onready var map_balance_label: Label = $HUD/Pages/LevelPage/Header/Balance
 @onready var game_hud: Control = $HUD/GameHUD
+@onready var touch_controls: TouchControls = $HUD/GameHUD/TouchControls
 @onready var online: OnlineSession = $OnlineSession
 @onready var room: OnlineRoomPage = $HUD/Pages/OnlineRoomPage
 @onready var leave_online_dialog: ConfirmationDialog = $HUD/LeaveOnlineDialog
@@ -175,6 +191,7 @@ var _last_opening_variants: Dictionary[int, int] = {}
 @onready var music_slider: HSlider = $HUD/SettingsPage/Panel/MusicSlider
 @onready var sfx_slider: HSlider = $HUD/SettingsPage/Panel/SfxSlider
 @onready var window_option: OptionButton = $HUD/SettingsPage/Panel/WindowOption
+@onready var control_option: OptionButton = $HUD/SettingsPage/Panel/ControlOption
 @onready var camera_option: OptionButton = $HUD/SettingsPage/Panel/CameraOption
 @onready var language_option: OptionButton = $HUD/SettingsPage/Panel/LanguageOption
 @onready var _game_font: FontVariation = preload("res://font/game_font.tres")
@@ -186,7 +203,7 @@ func _ready() -> void:
 	_setup_audio_buses()
 	_load_settings()
 	_setup_settings_options()
-	for music: AudioStreamWAV in [_background_music, FACTION_MUSIC]:
+	for music: AudioStreamWAV in [_background_music, SELECTION_MUSIC]:
 		music.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		music.loop_end = roundi(music.get_length() * music.mix_rate)
 	music_player.finished.connect(_on_music_finished)
@@ -204,6 +221,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if running and not online.in_round:
+		_update_gamepad_camera(delta)
 		_advance_round(delta)
 	elif running and not online.is_host():
 		_render_online_snapshot(delta)
@@ -212,6 +230,7 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if not online.in_round or not running:
 		return
+	_update_gamepad_camera(delta)
 	var direction := role_camera.movement_direction(_movement_input()) if _online_focused and not leave_online_dialog.visible else Vector3.ZERO
 	_online_clock += delta
 	var network_tick := _online_clock >= NETWORK_TICK - 0.00001
@@ -246,7 +265,10 @@ func _connect_ui() -> void:
 	sfx_slider.value_changed.connect(_on_sfx_volume_changed)
 	_update_volume_labels()
 	window_option.item_selected.connect(_on_window_mode_selected)
+	control_option.item_selected.connect(_on_control_mode_selected)
 	camera_option.item_selected.connect(_on_camera_mode_selected)
+	touch_controls.camera_dragged.connect(role_camera.orbit_mouse)
+	touch_controls.stealth_pressed.connect(_activate_creature_stealth)
 	language_option.item_selected.connect(_on_language_selected)
 	character_panel.species_selected.connect(_on_species_selected)
 	character_panel.unlock_requested.connect(_on_unlock_requested)
@@ -273,7 +295,7 @@ func _connect_ui() -> void:
 	beacon_effect_button.pressed.connect(_on_special_effect_pressed.bind(BEACON_EFFECT))
 	$HUD/Pages/LevelPage/Footer/BackButton.pressed.connect(_on_level_back_pressed)
 	level_start_button.pressed.connect(_on_start_pressed)
-	pause_button.pressed.connect(_on_pause_pressed)
+	pause_button.pressed.connect(_on_game_menu_pressed)
 	resume_button.pressed.connect(_on_pause_pressed)
 	$HUD/PauseMenu/Actions/Settings.pressed.connect(_on_settings_pressed)
 	$HUD/PauseMenu/Actions/MainMenu.pressed.connect(_on_abandon_round_pressed)
@@ -293,7 +315,7 @@ func _connect_ui() -> void:
 	room.start_button.pressed.connect(online.start_round)
 	room.leave_button.pressed.connect(_leave_online_room)
 	leave_online_dialog.confirmed.connect(_leave_online_room)
-	leave_online_dialog.visibility_changed.connect(_sync_mouse_mode)
+	leave_online_dialog.visibility_changed.connect(_sync_round_input)
 	online.lobby_changed.connect(_refresh_online_room)
 	online.connection_lost.connect(_on_online_connection_lost)
 	online.round_started.connect(_start_online_round)
@@ -321,7 +343,10 @@ func _setup_audio_buses() -> void:
 
 func _load_settings() -> void:
 	var settings := ConfigFile.new()
+	for label: String in CONTROL_NAMES:
+		control_option.add_item(label)
 	if settings.load(SETTINGS_PATH) == OK:
+		control_mode = clampi(int(settings.get_value("controls", "input_mode", control_mode)), ControlMode.KEYBOARD, ControlMode.TOUCH) as ControlMode
 		var music: Variant = settings.get_value("audio", "music", 75.0)
 		var sfx: Variant = settings.get_value("audio", "sfx", 85.0)
 		camera_input_mode = clampi(int(settings.get_value("controls", "camera_mode", 1)), 0, 1)
@@ -338,6 +363,8 @@ func _load_settings() -> void:
 func _setup_settings_options() -> void:
 	window_option.select(_display_mode)
 	camera_option.select(camera_input_mode)
+	control_option.select(control_mode)
+	camera_option.disabled = control_mode != ControlMode.KEYBOARD
 	# Keep the names readable in their own language while browsing the list.
 	language_option.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	for language_name: String in LANGUAGE_NAMES:
@@ -355,6 +382,7 @@ func _save_settings() -> void:
 	settings.set_value("audio", "music", music_slider.value)
 	settings.set_value("audio", "sfx", sfx_slider.value)
 	settings.set_value("controls", "camera_mode", camera_input_mode)
+	settings.set_value("controls", "input_mode", control_mode)
 	settings.set_value("display", "window_mode", _display_mode)
 	settings.set_value("general", "language", LANGUAGES[_language])
 	var error := settings.save(SETTINGS_PATH)
@@ -391,7 +419,14 @@ func _on_window_mode_selected(index: int) -> void:
 
 func _on_camera_mode_selected(index: int) -> void:
 	camera_input_mode = index
-	_sync_mouse_mode()
+	_sync_round_input()
+	_save_settings()
+
+func _on_control_mode_selected(index: int) -> void:
+	control_mode = index as ControlMode
+	camera_option.disabled = control_mode != ControlMode.KEYBOARD
+	_sync_round_input()
+	_update_hud()
 	_save_settings()
 
 func _on_language_selected(index: int) -> void:
@@ -420,6 +455,8 @@ func _apply_language() -> void:
 		window_option.set_item_text(index, tr(WINDOW_NAMES[index]))
 	for index in range(CAMERA_NAMES.size()):
 		camera_option.set_item_text(index, tr(CAMERA_NAMES[index]))
+	for index in range(CONTROL_NAMES.size()):
+		control_option.set_item_text(index, tr(CONTROL_NAMES[index]))
 	get_window().title = tr("灯照到了！")
 	leave_online_dialog.title = tr("离开联机")
 	leave_online_dialog.ok_button_text = tr("离开")
@@ -513,8 +550,10 @@ func _update_screen_music() -> void:
 			if not _main_music_gap.is_stopped():
 				return
 			music = MAIN_MUSIC
-		"faction":
-			music = FACTION_MUSIC
+		"mode", "faction", "online":
+			music = SELECTION_MUSIC
+		"game":
+			return
 	if screen != "main":
 		_main_music_gap.stop()
 	if music_player.stream != music:
@@ -575,15 +614,56 @@ func _set_screen(next_screen: String) -> void:
 			_set_solo_paused(false)
 		running = false
 		_stop_round_audio()
-	_sync_mouse_mode()
+	_sync_round_input()
 	_update_hud()
 	_update_camera(0.0)
+	if control_mode == ControlMode.GAMEPAD:
+		_focus_current_menu()
 
-func _sync_mouse_mode() -> void:
-	if screen == "game" and running and camera_input_mode == 0 and (not online.in_round or (_online_focused and not leave_online_dialog.visible)):
+func _round_input_active() -> bool:
+	return screen == "game" and running and _online_focused and not leave_online_dialog.visible
+
+func _sync_round_input() -> void:
+	var active := _round_input_active()
+	var touch_mode := control_mode == ControlMode.TOUCH
+	touch_controls.set_active(active and touch_mode)
+	hint_label.offset_left = 200.0 if touch_mode else 16.0
+	hint_label.offset_right = -172.0 if touch_mode else -16.0
+	if active and control_mode == ControlMode.KEYBOARD and camera_input_mode == 0:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	else:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+func _focus_current_menu() -> void:
+	var target: Control
+	if settings_page.visible:
+		target = control_option
+	elif round_results.visible:
+		target = round_results.get_node("%ChooseFaction")
+	else:
+		match screen:
+			"main": target = $HUD/Pages/MainMenuPage/StartButton
+			"online": target = room.join_button
+			"character": target = character_panel.inventory.get_child(0)
+			"beacon_appearance": target = $HUD/Pages/BeaconAppearancePage/Options/Palette
+			"level": target = level_start_button
+			_: return
+	if target.is_visible_in_tree():
+		target.grab_focus()
+
+func _gamepad_stick(joypad: int, x_axis: JoyAxis, y_axis: JoyAxis) -> Vector2:
+	var stick := Vector2(Input.get_joy_axis(joypad, x_axis), Input.get_joy_axis(joypad, y_axis)).limit_length()
+	var strength := maxf(0.0, (stick.length() - STICK_DEAD_ZONE) / (1.0 - STICK_DEAD_ZONE))
+	return stick.normalized() * strength
+
+func _update_gamepad_camera(delta: float) -> void:
+	if control_mode != ControlMode.GAMEPAD or not _round_input_active():
+		return
+	for joypad in Input.get_connected_joypads():
+		var look := _gamepad_stick(joypad, JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y)
+		if not look.is_zero_approx():
+			role_camera.orbit_mouse(look * GAMEPAD_LOOK_SPEED * delta)
+			return
 
 func _update_camera(delta: float) -> void:
 	if screen != "game" or paused:
@@ -624,7 +704,7 @@ func _reset_round() -> void:
 	round_finished = false
 	paused = false
 	stealth_remaining = 0.0
-	stealth_cooldown_remaining = 0.0
+	stealth_used = false
 	creature_exposure.clear()
 	creature_escaped.clear()
 	light_slowdown.clear()
@@ -730,7 +810,7 @@ func _update_round(delta: float) -> void:
 			if direction.is_zero_approx():
 				energy = minf(1.0, energy + delta * 0.28)
 			else:
-				animal.move_with_direction(direction, delta, _creature_speed(level, index, energy))
+				animal.move_with_direction(direction, delta, _creature_speed(level, index, energy) * direction.length())
 				energy = maxf(0.0, energy - delta * (0.18 + float(level["heat"]) * 0.16))
 			if online_round:
 				_online_stamina[index] = energy
@@ -742,7 +822,7 @@ func _update_round(delta: float) -> void:
 			var light_multiplier := _light_speed_multiplier(index) if _has_effect(BEACON_EFFECT) else -1.0
 			animal.move_autonomously(delta, elapsed, speed, lit, world, light_multiplier)
 			lit = beacon.is_creature_lit(animal, world)
-		animal.update_round_audio(elapsed, animal.animate_motion(delta, previous))
+		animal.animate_motion(delta, previous, elapsed)
 
 		if lit:
 			creature_exposure[index] = minf(1.0, creature_exposure[index] + delta * 0.72)
@@ -825,6 +905,19 @@ func _is_creature_controlled(index: int) -> bool:
 	return online.slots[index + 1] != 0 if online.in_round else role == "creature" and index == 0
 
 func _movement_input() -> Vector2:
+	if control_mode == ControlMode.TOUCH:
+		return touch_controls.movement
+	if control_mode == ControlMode.GAMEPAD:
+		for joypad in Input.get_connected_joypads():
+			var stick := _gamepad_stick(joypad, JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y)
+			var horizontal := int(Input.is_joy_button_pressed(joypad, JOY_BUTTON_DPAD_RIGHT)) - int(Input.is_joy_button_pressed(joypad, JOY_BUTTON_DPAD_LEFT))
+			var vertical := int(Input.is_joy_button_pressed(joypad, JOY_BUTTON_DPAD_DOWN)) - int(Input.is_joy_button_pressed(joypad, JOY_BUTTON_DPAD_UP))
+			var dpad := Vector2(horizontal, vertical)
+			if not dpad.is_zero_approx():
+				return dpad.normalized()
+			if not stick.is_zero_approx():
+				return stick
+		return Vector2.ZERO
 	var left := Input.is_physical_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT)
 	var right := Input.is_physical_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)
 	var forward := Input.is_physical_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)
@@ -867,8 +960,6 @@ func _light_speed_multiplier(index: int) -> float:
 	return lerpf(1.0, 0.2, light_slowdown[index])
 
 func _update_ability_timers(delta: float) -> void:
-	if stealth_cooldown_remaining > 0.0:
-		stealth_cooldown_remaining = maxf(0.0, stealth_cooldown_remaining - delta)
 	if stealth_remaining > 0.0:
 		stealth_remaining = maxf(0.0, stealth_remaining - delta)
 		if stealth_remaining == 0.0:
@@ -922,6 +1013,9 @@ func _update_hud() -> void:
 	map_balance_label.text = tr("%d 金币") % coins
 	var level: Dictionary = LEVELS[current_level]
 	condition_label.text = "%s · %s" % [tr(level["weather"]), tr(LevelData.DAY_PERIOD_NAMES[world.time_of_day])]
+	var has_stealth := _has_effect(CREATURE_EFFECT)
+	var can_stealth := _round_input_active() and has_stealth and not stealth_used and not creature_escaped[0] and _respawn_at[0] == 0.0
+	touch_controls.set_stealth_available(has_stealth, can_stealth)
 	if online.in_round and screen == "game":
 		_update_online_hud()
 		return
@@ -941,16 +1035,24 @@ func _update_hud() -> void:
 		if ability_label.visible:
 			if stealth_remaining > 0.0:
 				ability_label.text = tr("隐匿 %.1f 秒") % stealth_remaining
-			elif stealth_cooldown_remaining > 0.0:
-				ability_label.text = tr("隐匿冷却 %02d 秒") % ceili(stealth_cooldown_remaining)
+			elif stealth_used:
+				ability_label.text = tr("本局已使用隐匿")
 			else:
-				ability_label.text = tr("隐匿就绪 · Space")
-			hint_label.text += tr(" Space 隐匿 3 秒，冷却 90 秒。")
+				ability_label.text = tr(STEALTH_READY_HINTS[control_mode])
+			hint_label.text += tr(STEALTH_ACTION_HINTS[control_mode])
 		if float(level["heat"]) > 0.0:
 			hint_label.text += tr("  当前章节有积热，停下可以恢复体力。")
-	var camera_instruction := tr("拖动鼠标以转动") if camera_input_mode == 0 else tr("按住左键拖动视角")
-	hint_label.text += tr(" %s视角。Esc 暂停。") % camera_instruction
-	hint_label.text += tr(" 按 Enter 收起提示。")
+	match control_mode:
+		ControlMode.KEYBOARD:
+			hint_label.text += tr(" %s视角。Esc 暂停。") % _mouse_camera_instruction()
+			hint_label.text += tr(" 按 Enter 收起提示。")
+		ControlMode.GAMEPAD:
+			hint_label.text = (tr("左摇杆移动，右摇杆转动视角，Start 暂停。按 Y 收起提示。")
+				+ (tr(STEALTH_ACTION_HINTS[control_mode]) if has_stealth else ""))
+		ControlMode.TOUCH:
+			hint_label.text = (tr("左下摇杆移动，滑动画面转动视角。点按此处收起提示。")
+				+ (tr(STEALTH_ACTION_HINTS[control_mode]) if has_stealth else ""))
+	pause_button.text = tr("暂停")
 	pause_button.visible = screen == "game" and not round_finished and not paused
 	finish_button.hide()
 	if role == "creature":
@@ -967,7 +1069,7 @@ func _finish_round(success: bool, message: String) -> void:
 		return
 	running = false
 	_stop_round_audio()
-	_sync_mouse_mode()
+	_sync_round_input()
 	round_finished = true
 	if stealth_remaining > 0.0:
 		_stop_creature_stealth()
@@ -983,6 +1085,8 @@ func _finish_round(success: bool, message: String) -> void:
 	_update_hud()
 	_update_round_results()
 	round_results.show()
+	if control_mode == ControlMode.GAMEPAD:
+		_focus_current_menu()
 
 func _update_round_results() -> void:
 	var creature_side := role == "creature"
@@ -1018,9 +1122,9 @@ func _on_start_pressed() -> void:
 	_set_screen("game")
 	running = true
 	paused = false
-	world.set_round_ambience(true)
+	_start_round_audio()
 	_play_event_sound(ROUND_START_SOUND)
-	_sync_mouse_mode()
+	_sync_round_input()
 	result_label.text = tr("开始！")
 	_update_hud()
 
@@ -1046,6 +1150,15 @@ func _on_finish_pressed() -> void:
 	if online.in_round and online.is_host() and round_finished:
 		online.return_to_room()
 
+func _on_game_menu_pressed() -> void:
+	if online.in_round:
+		_confirm_leave_online_round()
+	else:
+		_on_pause_pressed()
+
+func _mouse_camera_instruction() -> String:
+	return tr("拖动鼠标以转动") if camera_input_mode == 0 else tr("按住左键拖动视角")
+
 func _on_pause_pressed() -> void:
 	if screen == "game" and not online.in_round and not round_finished:
 		_set_solo_paused(not paused)
@@ -1054,11 +1167,12 @@ func _set_solo_paused(value: bool) -> void:
 	paused = value
 	running = not paused
 	get_tree().paused = paused
+	music_player.stream_paused = paused
 	modal_backdrop.visible = paused or screen == "settings"
 	pause_menu.visible = paused
 	if paused:
 		resume_button.grab_focus()
-	_sync_mouse_mode()
+	_sync_round_input()
 	_update_hud()
 
 func _on_abandon_round_pressed() -> void:
@@ -1075,7 +1189,18 @@ func _on_species_selected(species_index: int) -> void:
 	_refresh_character_page()
 	_play_selection_sound()
 
+func _start_round_audio() -> void:
+	var quarter := current_level / TimelineScript.QUARTER_PARTS.size()
+	var music: AudioStreamWAV = QUARTER_MUSIC[quarter].pick_random()
+	music.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	music.loop_end = roundi(music.get_length() * music.mix_rate)
+	music_player.stream = music
+	music_player.play()
+	world.set_round_ambience(true)
+
 func _stop_round_audio() -> void:
+	if screen == "game":
+		music_player.stop()
 	world.set_round_ambience(false)
 	for animal in creatures:
 		animal.round_sound.stop()
@@ -1168,12 +1293,10 @@ func _sync_effect_visuals() -> void:
 	beacon.set_fall_effect(_appearance["fall_effect"] if not online.in_round and role == "beacon" and screen == "game" else "")
 
 func _activate_creature_stealth() -> void:
-	if not running or not _has_effect(CREATURE_EFFECT) or creature_escaped[0] or _respawn_at[0] > 0.0:
+	if not _round_input_active() or stealth_used or not _has_effect(CREATURE_EFFECT) or creature_escaped[0] or _respawn_at[0] > 0.0:
 		return
-	if stealth_remaining > 0.0 or stealth_cooldown_remaining > 0.0:
-		return
+	stealth_used = true
 	stealth_remaining = 3.0
-	stealth_cooldown_remaining = 90.0
 	creatures[0].set_stealthed(true, true)
 	_play_event_sound(GAME_FEEDBACK_SOUND)
 	_update_hud()
@@ -1409,7 +1532,11 @@ func _award_coins(amount: int) -> void:
 		push_warning("Unable to save the coin balance.")
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and screen == "game" and running:
+	if event is InputEventJoypadButton and event.pressed:
+		if _handle_gamepad_button(event.button_index):
+			get_viewport().set_input_as_handled()
+		return
+	if event is InputEventMouseMotion and control_mode == ControlMode.KEYBOARD and _round_input_active():
 		if camera_input_mode == 0 and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 			role_camera.orbit_mouse(event.screen_relative)
 		elif camera_input_mode == 1 and (event.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
@@ -1427,8 +1554,8 @@ func _input(event: InputEvent) -> void:
 							_on_settings_back_pressed()
 						else:
 							_on_pause_pressed()
-					KEY_SPACE:
-						if paused:
+					KEY_E:
+						if control_mode != ControlMode.KEYBOARD or paused:
 							return
 						_activate_creature_stealth()
 					KEY_ENTER, KEY_KP_ENTER:
@@ -1454,20 +1581,72 @@ func _input(event: InputEvent) -> void:
 			_: return
 		get_viewport().set_input_as_handled()
 
+func _handle_gamepad_button(button: JoyButton) -> bool:
+	if screen == "game" and not settings_page.visible and not leave_online_dialog.visible:
+		if control_mode != ControlMode.GAMEPAD:
+			return false
+		if round_finished:
+			if online.in_round and (button == JOY_BUTTON_START or button == JOY_BUTTON_B):
+				_confirm_leave_online_round()
+				return true
+			return false
+		match button:
+			JOY_BUTTON_START, JOY_BUTTON_B:
+				_on_game_menu_pressed()
+			JOY_BUTTON_X:
+				_activate_creature_stealth()
+			JOY_BUTTON_Y:
+				if _round_input_active():
+					hint_label.hide()
+			_: return false
+		return true
+	if settings_page.visible and button == JOY_BUTTON_B:
+		if _settings_popup_visible():
+			return false
+		_on_settings_back_pressed()
+		return true
+	if screen == "mode":
+		return mode_page.handle_gamepad_button(button)
+	if screen == "faction":
+		match button:
+			JOY_BUTTON_DPAD_LEFT: faction_page.set_selected("creature")
+			JOY_BUTTON_DPAD_RIGHT: faction_page.set_selected("beacon")
+			JOY_BUTTON_A: faction_page.confirm_selection()
+			JOY_BUTTON_B: _on_faction_back_pressed()
+			_: return false
+		return true
+	if button == JOY_BUTTON_B:
+		match screen:
+			"character": _on_character_back_pressed()
+			"beacon_appearance": _on_beacon_appearance_back_pressed()
+			"level": _on_level_back_pressed()
+			"online":
+				if room.slots.get_popup().visible or room.maps.get_popup().visible or room.time_options.get_popup().visible:
+					return false
+				_leave_online_room()
+			_: return false
+		return true
+	if get_viewport().gui_get_focus_owner() == null:
+		_focus_current_menu()
+		return get_viewport().gui_get_focus_owner() != null
+	return false
+
 func _settings_popup_visible() -> bool:
-	return window_option.get_popup().visible or camera_option.get_popup().visible or language_option.get_popup().visible
+	return window_option.get_popup().visible or camera_option.get_popup().visible or language_option.get_popup().visible or control_option.get_popup().visible
 
 func _notification(what: int) -> void:
+	if not is_node_ready():
+		return
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_online_focused = false
 		if running and online.in_round:
-			_sync_mouse_mode()
+			_sync_round_input()
 		elif running:
 			_on_pause_pressed()
 	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
 		_online_focused = true
 		if running and online.in_round:
-			_sync_mouse_mode()
+			_sync_round_input()
 
 func _host_online_room() -> void:
 	if not online.is_open() and online.host_room() != OK:
@@ -1521,10 +1700,10 @@ func _start_online_round(chapter: int) -> void:
 		_assign_opening_routes()
 	_set_screen("game")
 	running = true
-	world.set_round_ambience(true)
+	_start_round_audio()
 	_set_online_message("开始！")
 	_play_event_sound(ROUND_START_SOUND)
-	_sync_mouse_mode()
+	_sync_round_input()
 
 func _set_online_message(message: String, species := -1) -> void:
 	_online_message = message
@@ -1599,7 +1778,7 @@ func _render_online_snapshot(delta: float, snap := false) -> void:
 		if creature_escaped[index]:
 			animal.animate_idle(delta)
 		else:
-			animal.update_round_audio(elapsed, animal.animate_motion(delta, previous))
+			animal.animate_motion(delta, previous, elapsed)
 
 func _finish_online_round(outcome: int, state: Dictionary) -> void:
 	if not online.is_host():
@@ -1609,9 +1788,11 @@ func _finish_online_round(outcome: int, state: Dictionary) -> void:
 	round_finished = true
 	leave_online_dialog.hide()
 	_stop_round_audio()
-	_sync_mouse_mode()
+	_sync_round_input()
 	result_label.text = tr(ROUND_OUTCOME_MESSAGES[outcome])
 	_update_hud()
+	if control_mode == ControlMode.GAMEPAD and finish_button.visible:
+		finish_button.grab_focus()
 
 func _return_to_online_room() -> void:
 	_clear_online_round()
@@ -1645,13 +1826,19 @@ func _update_online_hud() -> void:
 	score_label.text = tr("抓获 %d") % _total_captures()
 	coins_label.text = tr("抵达 %d / %d") % [escaped, creatures.size()]
 	var objective := tr("移动光圈，守住农田") if _online_slot == 0 else tr("避开光圈，和队友一起抵达农田")
-	var camera_instruction := tr("拖动鼠标以转动") if camera_input_mode == 0 else tr("按住左键拖动视角")
-	hint_label.text = tr("WASD 或方向键%s。%s视角。Esc 离开联机。") % [objective, camera_instruction]
-	hint_label.text += tr(" 按 Enter 收起提示。")
+	match control_mode:
+		ControlMode.KEYBOARD:
+			hint_label.text = tr("WASD 或方向键%s。%s视角。Esc 离开联机。") % [objective, _mouse_camera_instruction()]
+			hint_label.text += tr(" 按 Enter 收起提示。")
+		ControlMode.GAMEPAD:
+			hint_label.text = tr("左摇杆移动，右摇杆转动视角，Start 离开联机。按 Y 收起提示。")
+		ControlMode.TOUCH:
+			hint_label.text = tr("左下摇杆移动，滑动画面转动视角。点按此处收起提示。")
 	ability_label.hide()
 	if _online_slot > 0:
 		_show_respawn_countdown(_online_slot - 1)
 	ability_panel.visible = ability_label.visible
-	pause_button.hide()
+	pause_button.text = tr("离开")
 	finish_button.visible = round_finished and online.is_host()
+	pause_button.visible = control_mode == ControlMode.TOUCH and not finish_button.visible
 	finish_button.text = tr("返回房间")

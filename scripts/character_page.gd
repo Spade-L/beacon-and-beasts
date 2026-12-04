@@ -58,17 +58,13 @@ func show_species(species_index: int, owned: Array[int], coins: int, price: int,
 		var slot_species := _species_order[index]
 		var selected := slot_species == species_index
 		slot.set_pressed_no_signal(selected)
-		var label := slot.get_node("Name") as Label
-		var cost := slot.get_node("Cost") as Label
+		var status := slot.get_node("Status") as Label
 		var portrait := slot.get_node("Portrait") as PreviewScript
-		var label_color := Color("#142749")
-		label.modulate = label_color
-		cost.modulate = label_color
-		cost.text = "" if owned.has(slot_species) else tr("%d 金") % price
-		portrait.modulate = Color.WHITE if owned.has(slot_species) or selected else Color(0.78, 0.79, 0.79)
+		var slot_owned := owned.has(slot_species)
+		status.text = tr("已获取") if slot_owned else tr("%d 金") % price
+		portrait.modulate = Color.WHITE if slot_owned or selected else Color(0.78, 0.79, 0.79)
 		var species_name := tr(LevelData.SPECIES[slot_species]["name"])
-		label.offset_right = -9.0 if owned.has(slot_species) else -42.0
-		slot.tooltip_text = species_name if owned.has(slot_species) else tr("%s · %d 金币解锁") % [species_name, price]
+		slot.tooltip_text = species_name if slot_owned else tr("%s · %d 金币解锁") % [species_name, price]
 
 	var species: Dictionary = LevelData.SPECIES[species_index]
 	name_label.text = species["name"]

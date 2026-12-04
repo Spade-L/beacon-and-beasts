@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/faction_page.gd" id="1"]
 [ext_resource type="Theme" path="res://scenes/ui/menu_theme.tres" id="2"]
@@ -6,8 +6,8 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/beacon_preview.tscn" id="4"]
 
 [sub_resource type="Gradient" id="BottomFade"]
-offsets = PackedFloat32Array(0, 0.38, 1)
-colors = PackedColorArray(0.137255, 0.282353, 0.505882, 0, 0.137255, 0.282353, 0.505882, 0.88, 0.137255, 0.282353, 0.505882, 1)
+offsets = PackedFloat32Array(0, 0.27, 0.42, 1)
+colors = PackedColorArray(0.16, 0.196, 0.255, 0, 0.13, 0.16, 0.212, 0.74, 0.098, 0.122, 0.169, 1, 0.043, 0.055, 0.082, 1)
 
 [sub_resource type="GradientTexture2D" id="FadeTexture"]
 gradient = SubResource("BottomFade")
@@ -27,20 +27,6 @@ corner_radius_top_left = 12
 corner_radius_top_right = 12
 corner_radius_bottom_left = 12
 corner_radius_bottom_right = 12
-
-[sub_resource type="StyleBoxFlat" id="ButtonNormal"]
-bg_color = Color(0.956863, 0.584314, 0.423529, 1)
-corner_radius_top_left = 9
-corner_radius_top_right = 9
-corner_radius_bottom_left = 9
-corner_radius_bottom_right = 9
-
-[sub_resource type="StyleBoxFlat" id="ButtonHover"]
-bg_color = Color(1.000000, 0.823529, 0.737255, 1)
-corner_radius_top_left = 9
-corner_radius_top_right = 9
-corner_radius_bottom_left = 9
-corner_radius_bottom_right = 9
 
 [node name="FactionPage" type="Control"]
 layout_mode = 3
@@ -93,30 +79,6 @@ anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.078431, 0.152941, 0.286275, 0.44)
 
-[node name="LeftBorder" type="Panel" parent="."]
-layout_mode = 1
-anchor_right = 0.5
-anchor_bottom = 0.75
-offset_left = 8.0
-offset_top = 8.0
-offset_right = -8.0
-offset_bottom = -8.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("SelectedBorder")
-
-[node name="RightBorder" type="Panel" parent="."]
-layout_mode = 1
-anchor_left = 0.5
-anchor_right = 1.0
-anchor_bottom = 0.75
-offset_left = 8.0
-offset_top = 8.0
-offset_right = -8.0
-offset_bottom = -8.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("SelectedBorder")
-visible = false
-
 [node name="LeftFade" type="TextureRect" parent="."]
 layout_mode = 1
 anchor_top = 0.57
@@ -136,15 +98,39 @@ mouse_filter = 2
 texture = SubResource("FadeTexture")
 expand_mode = 1
 
+[node name="LeftBorder" type="Panel" parent="."]
+layout_mode = 1
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = -8.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("SelectedBorder")
+
+[node name="RightBorder" type="Panel" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = -8.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("SelectedBorder")
+visible = false
+
 [node name="CenterLine" type="ColorRect" parent="."]
 layout_mode = 1
 anchor_left = 0.5
 anchor_right = 0.5
-anchor_bottom = 0.75
+anchor_bottom = 1.0
 offset_left = -1.0
 offset_right = 1.0
 mouse_filter = 2
-color = Color(0.576471, 0.635294, 0.721569, 0.45)
+color = Color(0.952941, 0.941176, 0.909804, 0.62)
 
 [node name="BackButton" type="Button" parent="."]
 layout_mode = 1
@@ -208,8 +194,7 @@ offset_right = -48.0
 offset_bottom = -18.0
 theme_override_colors/font_color = Color(0.078431, 0.152941, 0.286275, 1)
 theme_override_colors/font_hover_color = Color(0.078431, 0.152941, 0.286275, 1)
-theme_override_styles/normal = SubResource("ButtonNormal")
-theme_override_styles/hover = SubResource("ButtonHover")
+theme_type_variation = &"PrimaryButton"
 theme_override_font_sizes/font_size = 19
 text = "选择生物  →"
 
@@ -259,7 +244,6 @@ offset_right = -48.0
 offset_bottom = -18.0
 theme_override_colors/font_color = Color(0.078431, 0.152941, 0.286275, 1)
 theme_override_colors/font_hover_color = Color(0.078431, 0.152941, 0.286275, 1)
-theme_override_styles/normal = SubResource("ButtonNormal")
-theme_override_styles/hover = SubResource("ButtonHover")
+theme_type_variation = &"PrimaryButton"
 theme_override_font_sizes/font_size = 19
 text = "选择灯塔  →"

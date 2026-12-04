@@ -99,6 +99,16 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		_: return
 	get_viewport().set_input_as_handled()
 
+func handle_gamepad_button(button: JoyButton) -> bool:
+	match button:
+		JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_UP: _highlight("online")
+		JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_DOWN: _highlight("solo")
+		JOY_BUTTON_A:
+			mode_chosen.emit("solo" if highlighted_mode.is_empty() else highlighted_mode)
+		JOY_BUTTON_B: back_requested.emit()
+		_: return false
+	return true
+
 func _highlight(mode: String) -> void:
 	if mode == highlighted_mode:
 		return

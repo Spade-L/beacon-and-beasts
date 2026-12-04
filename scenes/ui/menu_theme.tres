@@ -1,60 +1,63 @@
-[gd_resource type="Theme" load_steps=13 format=3]
+[gd_resource type="Theme" load_steps=18 format=3]
 
 [ext_resource type="Font" path="res://font/game_font.tres" id="font"]
+[ext_resource type="Texture2D" path="res://scenes/ui/button_styles.png" id="buttons"]
 
-[sub_resource type="StyleBoxFlat" id="Normal"]
-bg_color = Color(0.576471, 0.635294, 0.721569, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.576471, 0.635294, 0.721569, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+[sub_resource type="StyleBoxTexture" id="Normal"]
+texture = ExtResource("buttons")
+region_rect = Rect2(1, 1, 64, 64)
+texture_margin_left = 11.0
 content_margin_left = 12.0
+texture_margin_top = 11.0
 content_margin_top = 12.0
+texture_margin_right = 11.0
 content_margin_right = 12.0
+texture_margin_bottom = 11.0
 content_margin_bottom = 12.0
 
-[sub_resource type="StyleBoxFlat" id="Hover"]
-bg_color = Color(0.701961, 0.749020, 0.815686, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.137255, 0.282353, 0.505882, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+[sub_resource type="StyleBoxTexture" id="Hover"]
+texture = ExtResource("buttons")
+region_rect = Rect2(67, 1, 64, 64)
+texture_margin_left = 11.0
 content_margin_left = 12.0
+texture_margin_top = 11.0
 content_margin_top = 12.0
+texture_margin_right = 11.0
 content_margin_right = 12.0
+texture_margin_bottom = 11.0
 content_margin_bottom = 12.0
 
-[sub_resource type="StyleBoxFlat" id="Pressed"]
-bg_color = Color(0.956863, 0.584314, 0.423529, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+[sub_resource type="StyleBoxTexture" id="Pressed"]
+texture = ExtResource("buttons")
+region_rect = Rect2(133, 1, 64, 64)
+texture_margin_left = 11.0
 content_margin_left = 12.0
+texture_margin_top = 11.0
 content_margin_top = 12.0
+texture_margin_right = 11.0
 content_margin_right = 12.0
+texture_margin_bottom = 11.0
 content_margin_bottom = 12.0
 
-[sub_resource type="StyleBoxFlat" id="Disabled"]
-bg_color = Color(0.898039, 0.909804, 0.921569, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+[sub_resource type="StyleBoxTexture" id="Disabled"]
+texture = ExtResource("buttons")
+region_rect = Rect2(1, 67, 64, 64)
+texture_margin_left = 11.0
 content_margin_left = 12.0
+texture_margin_top = 11.0
 content_margin_top = 12.0
+texture_margin_right = 11.0
 content_margin_right = 12.0
+texture_margin_bottom = 11.0
 content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxTexture" id="ButtonFocus"]
+texture = ExtResource("buttons")
+region_rect = Rect2(1, 199, 64, 64)
+texture_margin_left = 11.0
+texture_margin_top = 11.0
+texture_margin_right = 11.0
+texture_margin_bottom = 11.0
 
 [sub_resource type="StyleBoxFlat" id="Focus"]
 draw_center = false
@@ -62,32 +65,70 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.956863, 0.584314, 0.423529, 1)
+border_color = Color(0.137255, 0.282353, 0.505882, 1)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 
-[sub_resource type="StyleBoxFlat" id="Primary"]
-bg_color = Color(0.956863, 0.584314, 0.423529, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+[sub_resource type="StyleBoxTexture" id="Primary"]
+texture = ExtResource("buttons")
+region_rect = Rect2(67, 67, 64, 64)
+texture_margin_left = 11.0
 content_margin_left = 12.0
+texture_margin_top = 11.0
 content_margin_top = 12.0
+texture_margin_right = 11.0
 content_margin_right = 12.0
+texture_margin_bottom = 11.0
 content_margin_bottom = 12.0
 
-[sub_resource type="StyleBoxFlat" id="PrimaryHover"]
-bg_color = Color(1.000000, 0.823529, 0.737255, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+[sub_resource type="StyleBoxTexture" id="PrimaryHover"]
+texture = ExtResource("buttons")
+region_rect = Rect2(133, 67, 64, 64)
+texture_margin_left = 11.0
 content_margin_left = 12.0
+texture_margin_top = 11.0
 content_margin_top = 12.0
+texture_margin_right = 11.0
 content_margin_right = 12.0
+texture_margin_bottom = 11.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxTexture" id="CardNormal"]
+texture = ExtResource("buttons")
+region_rect = Rect2(1, 133, 64, 64)
+texture_margin_left = 11.0
+content_margin_left = 12.0
+texture_margin_top = 11.0
+content_margin_top = 12.0
+texture_margin_right = 11.0
+content_margin_right = 12.0
+texture_margin_bottom = 11.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxTexture" id="CardHover"]
+texture = ExtResource("buttons")
+region_rect = Rect2(67, 133, 64, 64)
+texture_margin_left = 11.0
+content_margin_left = 12.0
+texture_margin_top = 11.0
+content_margin_top = 12.0
+texture_margin_right = 11.0
+content_margin_right = 12.0
+texture_margin_bottom = 11.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxTexture" id="CardPressed"]
+texture = ExtResource("buttons")
+region_rect = Rect2(133, 133, 64, 64)
+texture_margin_left = 11.0
+content_margin_left = 12.0
+texture_margin_top = 11.0
+content_margin_top = 12.0
+texture_margin_right = 11.0
+content_margin_right = 12.0
+texture_margin_bottom = 11.0
 content_margin_bottom = 12.0
 
 [sub_resource type="StyleBoxFlat" id="Track"]
@@ -143,6 +184,7 @@ default_font_size = 20
 Label/colors/font_color = Color(0.137255, 0.282353, 0.505882, 1)
 TooltipLabel/colors/font_color = Color(0.952941, 0.941176, 0.909804, 1)
 PrimaryButton/base_type = &"Button"
+SpeciesCard/base_type = &"Button"
 Button/colors/font_color = Color(0.078431, 0.152941, 0.286275, 1)
 Button/colors/font_hover_color = Color(0.078431, 0.152941, 0.286275, 1)
 Button/colors/font_pressed_color = Color(0.078431, 0.152941, 0.286275, 1)
@@ -154,7 +196,7 @@ Button/styles/hover = SubResource("Hover")
 Button/styles/pressed = SubResource("Pressed")
 Button/styles/hover_pressed = SubResource("Pressed")
 Button/styles/disabled = SubResource("Disabled")
-Button/styles/focus = SubResource("Focus")
+Button/styles/focus = SubResource("ButtonFocus")
 OptionButton/colors/font_color = Color(0.078431, 0.152941, 0.286275, 1)
 OptionButton/colors/font_hover_color = Color(0.078431, 0.152941, 0.286275, 1)
 OptionButton/colors/font_pressed_color = Color(0.078431, 0.152941, 0.286275, 1)
@@ -166,7 +208,7 @@ OptionButton/styles/hover = SubResource("Hover")
 OptionButton/styles/pressed = SubResource("Pressed")
 OptionButton/styles/hover_pressed = SubResource("Pressed")
 OptionButton/styles/disabled = SubResource("Disabled")
-OptionButton/styles/focus = SubResource("Focus")
+OptionButton/styles/focus = SubResource("ButtonFocus")
 PrimaryButton/colors/font_color = Color(0.078431, 0.152941, 0.286275, 1)
 PrimaryButton/colors/font_hover_color = Color(0.078431, 0.152941, 0.286275, 1)
 PrimaryButton/colors/font_pressed_color = Color(0.078431, 0.152941, 0.286275, 1)
@@ -178,7 +220,13 @@ PrimaryButton/styles/hover = SubResource("PrimaryHover")
 PrimaryButton/styles/pressed = SubResource("Pressed")
 PrimaryButton/styles/hover_pressed = SubResource("Pressed")
 PrimaryButton/styles/disabled = SubResource("Disabled")
-PrimaryButton/styles/focus = SubResource("Focus")
+PrimaryButton/styles/focus = SubResource("ButtonFocus")
+SpeciesCard/styles/normal = SubResource("CardNormal")
+SpeciesCard/styles/hover = SubResource("CardHover")
+SpeciesCard/styles/pressed = SubResource("CardPressed")
+SpeciesCard/styles/hover_pressed = SubResource("CardPressed")
+TabContainer/styles/tab_unselected = SubResource("Normal")
+TabContainer/styles/tab_selected = SubResource("Hover")
 HSlider/styles/slider = SubResource("Track")
 HSlider/styles/grabber_area = SubResource("Fill")
 HSlider/styles/grabber_area_highlight = SubResource("FillHover")
