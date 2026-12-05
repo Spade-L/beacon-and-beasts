@@ -34,6 +34,9 @@ const JAPANESE_FONT := preload("res://font/和風ぽっぷ.ttf")
 const TRADITIONAL_CHINESE_FONT := preload("res://font/臺灣圓體-Regular.ttf")
 const MAIN_MUSIC := preload("res://music/JUMP.wav")
 const SELECTION_MUSIC := preload("res://music/badoink__chicken-loop.wav")
+const VICTORY_MUSIC := preload("res://music/Victory Fanfare.wav")
+const DRAW_MUSIC := preload("res://music/Farm Chase Aftermath.wav")
+const DEFEAT_MUSIC := preload("res://music/Another Try.wav")
 const QUARTER_MUSIC := [
 	[preload("res://music/竹梢探头.wav"), preload("res://music/竹梢探头2.wav")],
 	[preload("res://music/Haystack Dash.wav"), preload("res://music/Summer Farm Dash.wav")],
@@ -202,7 +205,6 @@ var _last_opening_variants: Dictionary[int, int] = {}
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	_setup_audio_buses()
 	_load_settings()
 	_setup_settings_options()
 	for music: AudioStreamWAV in [_background_music, SELECTION_MUSIC]:
@@ -335,15 +337,6 @@ func _connect_ui() -> void:
 		if changed:
 			_play_ui_sound()
 	)
-
-func _setup_audio_buses() -> void:
-	for bus_name in ["Music", "SFX"]:
-		var bus_index := AudioServer.get_bus_index(bus_name)
-		if bus_index < 0:
-			AudioServer.add_bus()
-			bus_index = AudioServer.bus_count - 1
-			AudioServer.set_bus_name(bus_index, bus_name)
-			AudioServer.set_bus_send(bus_index, "Master")
 
 func _load_settings() -> void:
 	var settings := ConfigFile.new()
@@ -910,8 +903,11 @@ func _end_round(outcome: RoundOutcome) -> void:
 	if online.in_round:
 		online.end_round(outcome, _capture_online_state())
 	else:
-		var won := outcome == RoundOutcome.BEACON_WIN if role == "beacon" else outcome == RoundOutcome.CREATURE_WIN
-		_finish_round(won, ROUND_OUTCOME_MESSAGES[outcome])
+		_finish_round(outcome)
+
+func _did_local_side_win(outcome: int) -> bool:
+	var winning_outcome := RoundOutcome.BEACON_WIN if role == "beacon" else RoundOutcome.CREATURE_WIN
+	return outcome == winning_outcome
 
 func _total_captures() -> int:
 	var total := 0
@@ -1082,7 +1078,7 @@ func _show_respawn_countdown(index: int) -> void:
 		ability_label.show()
 		ability_label.text = tr("复活倒计时 %d 秒") % maxi(1, ceili(_respawn_at[index] - elapsed - 0.000001))
 
-func _finish_round(success: bool, message: String) -> void:
+func _finish_round(outcome: RoundOutcome) -> void:
 	if not running:
 		return
 	running = false
@@ -1091,9 +1087,9 @@ func _finish_round(success: bool, message: String) -> void:
 	round_finished = true
 	if stealth_remaining > 0.0:
 		_stop_creature_stealth()
-	_round_result = message
+	_round_result = ROUND_OUTCOME_MESSAGES[outcome]
 	_round_reward = _round_coins
-	if success:
+	if _did_local_side_win(outcome):
 		_round_reward += 20 + int(score / 8.0)
 	_round_coins = 0
 	if _round_reward > 0:
@@ -1103,6 +1099,7 @@ func _finish_round(success: bool, message: String) -> void:
 	_update_hud()
 	_update_round_results()
 	round_results.show()
+	_play_results_music(outcome)
 	if control_mode == ControlMode.GAMEPAD:
 		_focus_current_menu()
 
@@ -1209,12 +1206,22 @@ func _on_species_selected(species_index: int) -> void:
 
 func _start_round_audio() -> void:
 	var quarter := current_level / TimelineScript.QUARTER_PARTS.size()
-	var music: AudioStreamWAV = QUARTER_MUSIC[quarter].pick_random()
+	_play_looping_music(QUARTER_MUSIC[quarter].pick_random())
+	world.set_round_ambience(true)
+
+func _play_results_music(outcome: int) -> void:
+	var music: AudioStreamWAV = DEFEAT_MUSIC
+	if outcome == RoundOutcome.DRAW:
+		music = DRAW_MUSIC
+	elif _did_local_side_win(outcome):
+		music = VICTORY_MUSIC
+	_play_looping_music(music)
+
+func _play_looping_music(music: AudioStreamWAV) -> void:
 	music.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	music.loop_end = roundi(music.get_length() * music.mix_rate)
 	music_player.stream = music
 	music_player.play()
-	world.set_round_ambience(true)
 
 func _stop_round_audio() -> void:
 	if screen == "game":
@@ -1810,6 +1817,7 @@ func _finish_online_round(outcome: int, state: Dictionary) -> void:
 	result_label.text = tr(ROUND_OUTCOME_MESSAGES[outcome])
 	_dismiss_round_tips()
 	_update_hud()
+	_play_results_music(outcome)
 	if control_mode == ControlMode.GAMEPAD and finish_button.visible:
 		finish_button.grab_focus()
 
